@@ -1,0 +1,12 @@
+# WooCommerce source, kept locally for reference only.
+woocommerce.11.3.1/
+woocommerce.11.3.1.zip
+
+# Build artifacts.
+*.zip
+
+# OS and editor files.
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
