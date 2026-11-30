@@ -1,6 +1,6 @@
 <?php
 /**
- * Admin menu and request routing.
+ * Menu file.
  *
  * @package Ordera
  */
@@ -12,21 +12,21 @@ use Ordera\Submission\Repository;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Registers WooCommerce → Ordera and routes its actions.
+ * Menu class.
  */
 class Menu {
 
 	const CAPABILITY = 'manage_woocommerce';
 
 	/**
-	 * Page hook suffix.
+	 * Page hook.
 	 *
 	 * @var string
 	 */
 	private $hook = '';
 
 	/**
-	 * List table instance.
+	 * List table.
 	 *
 	 * @var SubmissionsTable|null
 	 */
@@ -44,7 +44,7 @@ class Menu {
 	}
 
 	/**
-	 * Add the submenu under WooCommerce.
+	 * Add menu.
 	 *
 	 * @return void
 	 */
@@ -64,9 +64,9 @@ class Menu {
 	}
 
 	/**
-	 * Enqueue admin assets on the Ordera screen only.
+	 * Enqueue assets.
 	 *
-	 * @param string $hook Current admin page hook.
+	 * @param string $hook Hook.
 	 * @return void
 	 */
 	public function enqueue_assets( $hook ) {
@@ -97,11 +97,11 @@ class Menu {
 	}
 
 	/**
-	 * Persist the per-page screen option.
+	 * Save screen option.
 	 *
-	 * @param mixed  $status Current value.
-	 * @param string $option Option name.
-	 * @param mixed  $value  Submitted value.
+	 * @param mixed  $status Status.
+	 * @param string $option Option.
+	 * @param mixed  $value  Value.
 	 * @return int
 	 */
 	public function save_screen_option( $status, $option, $value ) {
@@ -109,7 +109,7 @@ class Menu {
 	}
 
 	/**
-	 * Handle actions before any output.
+	 * On load.
 	 *
 	 * @return void
 	 */
@@ -118,7 +118,7 @@ class Menu {
 			wp_die( esc_html__( 'You do not have permission to access this page.', 'ordera' ) );
 		}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Routing only; each action verifies its own nonce.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Routing only.
 		$action = isset( $_GET['action'] ) ? sanitize_key( wp_unslash( $_GET['action'] ) ) : '';
 
 		if ( 'view' === $action ) {
@@ -139,7 +139,7 @@ class Menu {
 	}
 
 	/**
-	 * Render the page.
+	 * Render output.
 	 *
 	 * @return void
 	 */
@@ -148,11 +148,11 @@ class Menu {
 			return;
 		}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only routing.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read only request.
 		$action = isset( $_GET['action'] ) ? sanitize_key( wp_unslash( $_GET['action'] ) ) : '';
 
 		if ( 'view' === $action ) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only view.
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read only request.
 			( new SubmissionDetail() )->render( isset( $_GET['id'] ) ? absint( wp_unslash( $_GET['id'] ) ) : 0 );
 			return;
 		}
@@ -188,7 +188,7 @@ class Menu {
 	}
 
 	/**
-	 * Process export, bulk and single-row actions on the list screen.
+	 * Handle list actions.
 	 *
 	 * @return void
 	 */
@@ -251,10 +251,10 @@ class Menu {
 	}
 
 	/**
-	 * Redirect back to the list, keeping the active filters.
+	 * Redirect to list.
 	 *
-	 * @param string $message Notice key.
-	 * @param int    $count   Number of affected rows.
+	 * @param string $message Message.
+	 * @param int    $count   Count.
 	 * @return void
 	 */
 	private function redirect( $message, $count ) {
@@ -282,7 +282,7 @@ class Menu {
 	}
 
 	/**
-	 * Show the result of the last action.
+	 * Render notice.
 	 *
 	 * @return void
 	 */

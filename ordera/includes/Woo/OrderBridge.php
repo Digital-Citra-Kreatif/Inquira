@@ -1,6 +1,6 @@
 <?php
 /**
- * Bridge between submissions and WooCommerce orders.
+ * Order bridge.
  *
  * @package Ordera
  */
@@ -12,7 +12,7 @@ use Ordera\Submission\Repository;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Creates orders from submissions and keeps their status in sync.
+ * Order bridge.
  */
 class OrderBridge {
 
@@ -26,11 +26,11 @@ class OrderBridge {
 	}
 
 	/**
-	 * Create a WooCommerce order for a submission.
+	 * Create order.
 	 *
-	 * @param object $submission Submission row.
-	 * @param array  $lines      Lines resolved by the validator.
-	 * @return int|\WP_Error Order ID.
+	 * @param object $submission Submission.
+	 * @param array  $lines      Lines.
+	 * @return int|\WP_Error
 	 */
 	public function create_order( $submission, array $lines ) {
 		try {
@@ -64,6 +64,10 @@ class OrderBridge {
 			$order->set_billing_phone( (string) $submission->phone );
 			$order->set_billing_address_1( trim( preg_replace( '/\s*[\r\n]+\s*/', ', ', (string) $submission->address ) ) );
 
+			if ( ! empty( $submission->company ) ) {
+				$order->set_billing_company( $submission->company );
+			}
+
 			if ( $submission->email ) {
 				$order->set_billing_email( $submission->email );
 			}
@@ -92,7 +96,7 @@ class OrderBridge {
 		);
 
 		/**
-		 * Fires after an order is created for a submission.
+		 * Order created action.
 		 *
 		 * @param int $order_id      Order ID.
 		 * @param int $submission_id Submission ID.
@@ -103,10 +107,10 @@ class OrderBridge {
 	}
 
 	/**
-	 * Move the linked order to processing when a submission is converted.
+	 * Sync converted.
 	 *
 	 * @param int    $submission_id Submission ID.
-	 * @param string $old           Previous status.
+	 * @param string $old           Old.
 	 * @param string $new_status    New status.
 	 * @return void
 	 */
@@ -130,7 +134,7 @@ class OrderBridge {
 	}
 
 	/**
-	 * Initial order status without the `wc-` prefix.
+	 * Get initial status.
 	 *
 	 * @return string
 	 */

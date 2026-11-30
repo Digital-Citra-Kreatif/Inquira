@@ -12,12 +12,12 @@ use Ordera\Submission\Repository;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Sends the customer to a pre-filled WhatsApp chat.
+ * WhatsApp channel.
  */
 class WhatsApp implements ChannelInterface {
 
 	/**
-	 * Channel ID.
+	 * Get ID.
 	 *
 	 * @return string
 	 */
@@ -26,7 +26,7 @@ class WhatsApp implements ChannelInterface {
 	}
 
 	/**
-	 * Button label.
+	 * Get label.
 	 *
 	 * @return string
 	 */
@@ -35,7 +35,7 @@ class WhatsApp implements ChannelInterface {
 	}
 
 	/**
-	 * Whether the channel is switched on and has at least one number.
+	 * Is enabled.
 	 *
 	 * @return bool
 	 */
@@ -44,9 +44,9 @@ class WhatsApp implements ChannelInterface {
 	}
 
 	/**
-	 * Pick the destination number before the submission is stored.
+	 * Prepare data.
 	 *
-	 * @param array $data Submission data.
+	 * @param array $data Data.
 	 * @return array
 	 */
 	public function prepare( array $data ) {
@@ -56,17 +56,17 @@ class WhatsApp implements ChannelInterface {
 	}
 
 	/**
-	 * Build the wa.me URL for a stored submission.
+	 * Dispatch channel.
 	 *
-	 * @param object $submission Submission row.
+	 * @param object $submission Submission.
 	 * @return array
 	 */
 	public function dispatch( $submission ) {
 		/**
-		 * Filters the destination WhatsApp number.
+		 * WhatsApp number filter.
 		 *
-		 * @param string $number     Destination number, digits only.
-		 * @param object $submission Submission row.
+		 * @param string $number     Number.
+		 * @param object $submission Submission.
 		 */
 		$number = preg_replace( '/\D+/', '', (string) apply_filters( 'ordera_whatsapp_number', (string) $submission->wa_target, $submission ) );
 
@@ -75,10 +75,10 @@ class WhatsApp implements ChannelInterface {
 		}
 
 		/**
-		 * Filters the WhatsApp message.
+		 * WhatsApp message filter.
 		 *
-		 * @param string $message    Message text.
-		 * @param object $submission Submission row.
+		 * @param string $message    Message.
+		 * @param object $submission Submission.
 		 */
 		$message = (string) apply_filters(
 			'ordera_whatsapp_message',
@@ -92,7 +92,7 @@ class WhatsApp implements ChannelInterface {
 	}
 
 	/**
-	 * Configured destination numbers, normalized.
+	 * Get numbers.
 	 *
 	 * @return string[]
 	 */
@@ -112,7 +112,7 @@ class WhatsApp implements ChannelInterface {
 	}
 
 	/**
-	 * Pick a number according to the configured mode.
+	 * Pick number.
 	 *
 	 * @return string
 	 */

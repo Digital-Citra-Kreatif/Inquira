@@ -1,15 +1,9 @@
 <?php
 /**
- * Ordera thank-you message.
- *
- * Shown inside the modal, or on the thank-you page selected in the settings.
- * Override by copying to yourtheme/ordera/thank-you.php.
+ * Thank you template.
  *
  * @package Ordera
- *
- * @var array $args {
- *     @type object $submission Submission row.
- * }
+ * @var array $args Template args.
  */
 
 defined( 'ABSPATH' ) || exit;

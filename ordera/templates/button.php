@@ -1,17 +1,9 @@
 <?php
 /**
- * Ordera button.
- *
- * Override by copying to yourtheme/ordera/button.php.
+ * Button template.
  *
  * @package Ordera
- *
- * @var array $args {
- *     @type string $channel    Channel ID.
- *     @type string $label      Button label.
- *     @type string $context    Where the button is shown.
- *     @type int    $product_id Product ID, or 0 to submit the cart.
- * }
+ * @var array $args Template args.
  */
 
 defined( 'ABSPATH' ) || exit;

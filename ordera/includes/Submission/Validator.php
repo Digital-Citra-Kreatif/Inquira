@@ -1,6 +1,6 @@
 <?php
 /**
- * Submission validation.
+ * Validator file.
  *
  * @package Ordera
  */
@@ -10,16 +10,16 @@ namespace Ordera\Submission;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Validates customer fields and resolves order lines on the server.
+ * Validator class.
  */
 class Validator {
 
 	/**
-	 * Validate and sanitize the customer fields.
+	 * Validate fields.
 	 *
-	 * @param array  $raw     Unslashed request data.
-	 * @param string $channel Channel ID.
-	 * @return array|\WP_Error Clean values keyed by field name.
+	 * @param array  $raw     Raw.
+	 * @param string $channel Channel.
+	 * @return array|\WP_Error
 	 */
 	public function validate_fields( array $raw, $channel ) {
 		$fields = ordera_get_form_fields( $channel );
@@ -27,6 +27,7 @@ class Validator {
 			'name'    => '',
 			'phone'   => '',
 			'email'   => '',
+			'company' => '',
 			'address' => '',
 			'note'    => '',
 		);
@@ -70,19 +71,18 @@ class Validator {
 			$clean[ $key ] = $value;
 		}
 
-		$clean['name']  = mb_substr( $clean['name'], 0, 190 );
-		$clean['email'] = mb_substr( $clean['email'], 0, 190 );
+		$clean['name']    = mb_substr( $clean['name'], 0, 190 );
+		$clean['email']   = mb_substr( $clean['email'], 0, 190 );
+		$clean['company'] = mb_substr( $clean['company'], 0, 190 );
 
 		return $clean;
 	}
 
 	/**
-	 * Resolve the order lines from a single product or from the cart.
+	 * Resolve lines.
 	 *
-	 * Prices are always computed here; nothing price-related is read from the request.
-	 *
-	 * @param array $raw Unslashed request data.
-	 * @return array|\WP_Error List of lines: product, quantity, variation, line_subtotal, line_total, snapshot.
+	 * @param array $raw Raw.
+	 * @return array|\WP_Error
 	 */
 	public function resolve_lines( array $raw ) {
 		$product_id = isset( $raw['product_id'] ) ? absint( $raw['product_id'] ) : 0;
@@ -95,10 +95,10 @@ class Validator {
 	}
 
 	/**
-	 * Resolve a single-product line.
+	 * Resolve product line.
 	 *
 	 * @param int   $product_id Product ID.
-	 * @param array $raw        Unslashed request data.
+	 * @param array $raw        Raw.
 	 * @return array|\WP_Error
 	 */
 	private function resolve_product_line( $product_id, array $raw ) {
@@ -162,7 +162,7 @@ class Validator {
 	}
 
 	/**
-	 * Resolve lines from the current cart.
+	 * Resolve cart lines.
 	 *
 	 * @return array|\WP_Error
 	 */
@@ -212,9 +212,9 @@ class Validator {
 	}
 
 	/**
-	 * Check that a product can be bought in the requested quantity.
+	 * Check availability.
 	 *
-	 * @param \WC_Product $product  Product or variation.
+	 * @param \WC_Product $product  Product.
 	 * @param float       $quantity Quantity.
 	 * @return true|\WP_Error
 	 */
@@ -238,12 +238,12 @@ class Validator {
 	}
 
 	/**
-	 * Build the item snapshot stored with the submission.
+	 * Build snapshot.
 	 *
-	 * @param \WC_Product $product   Product or variation.
+	 * @param \WC_Product $product   Product.
 	 * @param float       $quantity  Quantity.
-	 * @param array       $variation Raw variation attributes.
-	 * @param float       $subtotal  Line amount the customer pays.
+	 * @param array       $variation Variation.
+	 * @param float       $subtotal  Subtotal.
 	 * @return array
 	 */
 	private function build_snapshot( $product, $quantity, array $variation, $subtotal ) {

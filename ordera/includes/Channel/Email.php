@@ -1,6 +1,6 @@
 <?php
 /**
- * Email channel.
+ * Email file.
  *
  * @package Ordera
  */
@@ -13,12 +13,12 @@ use Ordera\Submission\Repository;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Emails the request to the store and confirms it to the customer.
+ * Email class.
  */
 class Email implements ChannelInterface {
 
 	/**
-	 * Channel ID.
+	 * Get ID.
 	 *
 	 * @return string
 	 */
@@ -27,7 +27,7 @@ class Email implements ChannelInterface {
 	}
 
 	/**
-	 * Button label.
+	 * Get label.
 	 *
 	 * @return string
 	 */
@@ -36,7 +36,7 @@ class Email implements ChannelInterface {
 	}
 
 	/**
-	 * Whether the channel is switched on.
+	 * Is enabled.
 	 *
 	 * @return bool
 	 */
@@ -45,9 +45,9 @@ class Email implements ChannelInterface {
 	}
 
 	/**
-	 * Nothing to add before saving.
+	 * Prepare data.
 	 *
-	 * @param array $data Submission data.
+	 * @param array $data Data.
 	 * @return array
 	 */
 	public function prepare( array $data ) {
@@ -55,9 +55,9 @@ class Email implements ChannelInterface {
 	}
 
 	/**
-	 * Send the emails and return the thank-you response.
+	 * Dispatch channel.
 	 *
-	 * @param object $submission Submission row.
+	 * @param object $submission Submission.
 	 * @return array
 	 */
 	public function dispatch( $submission ) {
@@ -84,19 +84,19 @@ class Email implements ChannelInterface {
 	}
 
 	/**
-	 * Admin recipients.
+	 * Get recipients.
 	 *
-	 * @param object $submission Submission row.
+	 * @param object $submission Submission.
 	 * @return string[]
 	 */
 	private function get_recipients( $submission ) {
 		$recipients = array_map( 'trim', explode( ',', (string) ordera_get_setting( 'email_recipients' ) ) );
 
 		/**
-		 * Filters the admin notification recipients.
+		 * Email recipients filter.
 		 *
-		 * @param string[] $recipients Email addresses.
-		 * @param object   $submission Submission row.
+		 * @param string[] $recipients Recipients.
+		 * @param object   $submission Submission.
 		 */
 		$recipients = (array) apply_filters( 'ordera_email_recipients', $recipients, $submission );
 
@@ -104,10 +104,10 @@ class Email implements ChannelInterface {
 	}
 
 	/**
-	 * Send the admin notification.
+	 * Send admin email.
 	 *
-	 * @param object   $submission Submission row.
-	 * @param string[] $recipients Email addresses.
+	 * @param object   $submission Submission.
+	 * @param string[] $recipients Recipients.
 	 * @return bool
 	 */
 	private function send_admin_email( $submission, array $recipients ) {
@@ -125,9 +125,9 @@ class Email implements ChannelInterface {
 	}
 
 	/**
-	 * Send the customer confirmation.
+	 * Send customer email.
 	 *
-	 * @param object $submission Submission row.
+	 * @param object $submission Submission.
 	 * @return bool
 	 */
 	private function send_customer_email( $submission ) {
@@ -137,14 +137,14 @@ class Email implements ChannelInterface {
 	}
 
 	/**
-	 * Render a template inside the WooCommerce email layout and send it.
+	 * Send email.
 	 *
-	 * @param string $to         Recipient(s).
+	 * @param string $to         To.
 	 * @param string $subject    Subject.
-	 * @param string $heading    Email heading.
-	 * @param string $template   Template name.
-	 * @param object $submission Submission row.
-	 * @param string $headers    Mail headers.
+	 * @param string $heading    Heading.
+	 * @param string $template   Template.
+	 * @param object $submission Submission.
+	 * @param string $headers    Headers.
 	 * @return bool
 	 */
 	private function send( $to, $subject, $heading, $template, $submission, $headers ) {

@@ -33,7 +33,7 @@ Header lengkap `ordera.php`:
 ```
 Plugin Name:          Ordera
 Description:          Order cepat via WhatsApp dan Form Email untuk WooCommerce, dengan dashboard submission.
-Version:              1.0.0
+Version:              1.1.0
 Requires at least:    6.5
 Requires PHP:         7.4
 Requires Plugins:     woocommerce
@@ -99,7 +99,8 @@ Diatur lewat setting `ordera_checkout_mode`:
 - Label tombol
 - Nomor tujuan (multi, satu per baris) + mode: `single` / `rotate` (round-robin) / `random`
 - Template pesan dengan placeholder:
-  `{site_name} {submission_id} {order_id} {name} {phone} {email} {address} {note} {items} {total}`
+  `{site_name} {submission_id} {order_id} {name} {phone} {email} {company} {address} {note} {items} {items_plain} {item_count} {total_qty} {total}`
+- `{items_plain}` = daftar produk tanpa harga, `{item_count}` = jumlah baris, `{total_qty}` = total kuantitas (untuk permintaan penawaran tanpa harga)
 
 **Email**
 - Aktif: on/off
@@ -109,7 +110,8 @@ Diatur lewat setting `ordera_checkout_mode`:
 - Kirim konfirmasi ke customer: on/off
 
 **Form**
-- Per field (`name`, `phone`, `email`, `address`, `note`): tampil on/off, wajib on/off, label
+- Per field (`name`, `phone`, `email`, `company`, `address`, `note`): tampil on/off, wajib on/off, label, placeholder
+- `company` default nonaktif
 - `name` dan `phone` selalu wajib untuk channel WhatsApp
 - `email` selalu wajib untuk channel Email
 
@@ -121,6 +123,7 @@ Diatur lewat setting `ordera_checkout_mode`:
 ### 5.2 Frontend
 - Tombol dirender lewat hook WooCommerce sesuai penempatan, plus shortcode `[ordera_button channel="whatsapp|email" product_id=""]`
 - Kalau dipakai di single product, produk + variasi + qty yang dipilih ikut dikirim (tanpa harus masuk cart)
+- Shortcode `[ordera_form title="" description="" channel="" buttons="yes|no"]`: form inline yang mengirim isi cart (misalnya halaman keranjang penawaran). Dengan `buttons="no"`, tombol `[ordera_button]` tanpa `product_id` di halaman yang sama menjadi tombol submit form ini
 - Modal form ringan: vanilla JS tanpa jQuery dependency, aksesibel (focus trap, ESC untuk tutup, ARIA)
 - Template bisa di-override dari theme di `yourtheme/ordera/`
 
@@ -157,6 +160,7 @@ Diatur lewat setting `ordera_checkout_mode`:
 | name | VARCHAR(190) | |
 | phone | VARCHAR(30) | dinormalisasi ke `62xxx`, index |
 | email | VARCHAR(190) NULL | index |
+| company | VARCHAR(190) NULL | sejak DB 1.1.0 |
 | address | TEXT NULL | |
 | note | TEXT NULL | |
 | items | LONGTEXT | JSON snapshot: product_id, variation_id, name, sku, qty, price, subtotal, attributes |
@@ -211,7 +215,8 @@ ordera/
 │   ├── Frontend/
 │   │   ├── Buttons.php
 │   │   ├── Modal.php
-│   │   └── Shortcode.php
+│   │   ├── Shortcode.php
+│   │   └── ThankYou.php
 │   ├── Admin/
 │   │   ├── Menu.php
 │   │   ├── SubmissionsTable.php
@@ -222,6 +227,8 @@ ordera/
 ├── templates/
 │   ├── button.php
 │   ├── modal-form.php
+│   ├── inline-form.php
+│   ├── form-fields.php
 │   ├── thank-you.php
 │   └── emails/
 │       ├── admin-submission.php

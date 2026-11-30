@@ -1,6 +1,6 @@
 <?php
 /**
- * Submissions list table.
+ * Submissions table.
  *
  * @package Ordera
  */
@@ -16,7 +16,7 @@ if ( ! class_exists( '\WP_List_Table' ) ) {
 }
 
 /**
- * Lists submissions with filters, search and bulk actions.
+ * Submissions table.
  */
 class SubmissionsTable extends \WP_List_Table {
 
@@ -34,12 +34,12 @@ class SubmissionsTable extends \WP_List_Table {
 	}
 
 	/**
-	 * Active filters from the request.
+	 * Get filters.
 	 *
 	 * @return array
 	 */
 	public static function get_filters() {
-		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only list filters.
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read only request.
 		$get = function ( $key ) {
 			return isset( $_GET[ $key ] ) && is_scalar( $_GET[ $key ] ) ? sanitize_text_field( wp_unslash( (string) $_GET[ $key ] ) ) : '';
 		};
@@ -62,7 +62,7 @@ class SubmissionsTable extends \WP_List_Table {
 	}
 
 	/**
-	 * Columns.
+	 * Get columns.
 	 *
 	 * @return array
 	 */
@@ -82,7 +82,7 @@ class SubmissionsTable extends \WP_List_Table {
 	}
 
 	/**
-	 * Sortable columns.
+	 * Get sortable columns.
 	 *
 	 * @return array
 	 */
@@ -95,7 +95,7 @@ class SubmissionsTable extends \WP_List_Table {
 	}
 
 	/**
-	 * Primary column.
+	 * Get default primary.
 	 *
 	 * @return string
 	 */
@@ -104,7 +104,7 @@ class SubmissionsTable extends \WP_List_Table {
 	}
 
 	/**
-	 * Bulk actions.
+	 * Get bulk actions.
 	 *
 	 * @return array
 	 */
@@ -123,7 +123,7 @@ class SubmissionsTable extends \WP_List_Table {
 	}
 
 	/**
-	 * Load the rows.
+	 * Prepare items.
 	 *
 	 * @return void
 	 */
@@ -155,7 +155,7 @@ class SubmissionsTable extends \WP_List_Table {
 	}
 
 	/**
-	 * Message for an empty list.
+	 * No items.
 	 *
 	 * @return void
 	 */
@@ -166,7 +166,7 @@ class SubmissionsTable extends \WP_List_Table {
 	/**
 	 * Checkbox column.
 	 *
-	 * @param object $item Submission.
+	 * @param object $item Item.
 	 * @return string
 	 */
 	protected function column_cb( $item ) {
@@ -179,9 +179,9 @@ class SubmissionsTable extends \WP_List_Table {
 	}
 
 	/**
-	 * ID column with row actions.
+	 * ID column.
 	 *
-	 * @param object $item Submission.
+	 * @param object $item Item.
 	 * @return string
 	 */
 	protected function column_id( $item ) {
@@ -210,9 +210,9 @@ class SubmissionsTable extends \WP_List_Table {
 	}
 
 	/**
-	 * Date column.
+	 * Created at column.
 	 *
-	 * @param object $item Submission.
+	 * @param object $item Item.
 	 * @return string
 	 */
 	protected function column_created_at( $item ) {
@@ -220,9 +220,9 @@ class SubmissionsTable extends \WP_List_Table {
 	}
 
 	/**
-	 * Phone column, linked to WhatsApp.
+	 * Phone column.
 	 *
-	 * @param object $item Submission.
+	 * @param object $item Item.
 	 * @return string
 	 */
 	protected function column_phone( $item ) {
@@ -236,7 +236,7 @@ class SubmissionsTable extends \WP_List_Table {
 	/**
 	 * Email column.
 	 *
-	 * @param object $item Submission.
+	 * @param object $item Item.
 	 * @return string
 	 */
 	protected function column_email( $item ) {
@@ -250,7 +250,7 @@ class SubmissionsTable extends \WP_List_Table {
 	/**
 	 * Channel column.
 	 *
-	 * @param object $item Submission.
+	 * @param object $item Item.
 	 * @return string
 	 */
 	protected function column_channel( $item ) {
@@ -260,7 +260,7 @@ class SubmissionsTable extends \WP_List_Table {
 	/**
 	 * Total column.
 	 *
-	 * @param object $item Submission.
+	 * @param object $item Item.
 	 * @return string
 	 */
 	protected function column_total( $item ) {
@@ -270,7 +270,7 @@ class SubmissionsTable extends \WP_List_Table {
 	/**
 	 * Status column.
 	 *
-	 * @param object $item Submission.
+	 * @param object $item Item.
 	 * @return string
 	 */
 	protected function column_status( $item ) {
@@ -280,7 +280,7 @@ class SubmissionsTable extends \WP_List_Table {
 	/**
 	 * Order column.
 	 *
-	 * @param object $item Submission.
+	 * @param object $item Item.
 	 * @return string
 	 */
 	protected function column_order( $item ) {
@@ -294,10 +294,10 @@ class SubmissionsTable extends \WP_List_Table {
 	}
 
 	/**
-	 * Fallback column renderer.
+	 * Default column.
 	 *
-	 * @param object $item        Submission.
-	 * @param string $column_name Column key.
+	 * @param object $item        Item.
+	 * @param string $column_name Column name.
 	 * @return string
 	 */
 	protected function column_default( $item, $column_name ) {
@@ -305,9 +305,9 @@ class SubmissionsTable extends \WP_List_Table {
 	}
 
 	/**
-	 * Filters above the table.
+	 * Extra tablenav.
 	 *
-	 * @param string $which Either top or bottom.
+	 * @param string $which Which.
 	 * @return void
 	 */
 	protected function extra_tablenav( $which ) {

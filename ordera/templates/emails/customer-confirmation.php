@@ -1,15 +1,9 @@
 <?php
 /**
- * Customer confirmation email body.
- *
- * Rendered inside the WooCommerce email header and footer.
- * Override by copying to yourtheme/ordera/emails/customer-confirmation.php.
+ * Customer confirmation email.
  *
  * @package Ordera
- *
- * @var array $args {
- *     @type object $submission Submission row.
- * }
+ * @var array $args Template args.
  */
 
 defined( 'ABSPATH' ) || exit;

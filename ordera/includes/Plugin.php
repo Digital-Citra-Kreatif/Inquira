@@ -1,6 +1,6 @@
 <?php
 /**
- * Main plugin bootstrap.
+ * Plugin file.
  *
  * @package Ordera
  */
@@ -10,7 +10,7 @@ namespace Ordera;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Checks requirements and wires every module.
+ * Plugin class.
  */
 class Plugin {
 
@@ -22,14 +22,14 @@ class Plugin {
 	private static $instance = null;
 
 	/**
-	 * Whether the plugin has booted.
+	 * Boot flag.
 	 *
 	 * @var bool
 	 */
 	private $booted = false;
 
 	/**
-	 * Get the singleton instance.
+	 * Get instance.
 	 *
 	 * @return Plugin
 	 */
@@ -42,7 +42,7 @@ class Plugin {
 	}
 
 	/**
-	 * Boot the plugin on plugins_loaded.
+	 * Boot plugin.
 	 *
 	 * @return void
 	 */
@@ -82,7 +82,7 @@ class Plugin {
 	}
 
 	/**
-	 * Whether WooCommerce is active and recent enough.
+	 * Requirements met.
 	 *
 	 * @return bool
 	 */
@@ -95,7 +95,7 @@ class Plugin {
 	}
 
 	/**
-	 * Load translations.
+	 * Load textdomain.
 	 *
 	 * @return void
 	 */
@@ -104,7 +104,7 @@ class Plugin {
 	}
 
 	/**
-	 * Admin notice shown when WooCommerce is missing or outdated.
+	 * Render requirement notice.
 	 *
 	 * @return void
 	 */
@@ -126,9 +126,9 @@ class Plugin {
 	}
 
 	/**
-	 * Register the WooCommerce settings tab.
+	 * Register settings page.
 	 *
-	 * @param array $pages Settings pages.
+	 * @param array $pages Pages.
 	 * @return array
 	 */
 	public function register_settings_page( $pages ) {
@@ -138,9 +138,9 @@ class Plugin {
 	}
 
 	/**
-	 * Add quick links on the plugins screen.
+	 * Add action links.
 	 *
-	 * @param array $links Existing links.
+	 * @param array $links Links.
 	 * @return array
 	 */
 	public function add_action_links( $links ) {

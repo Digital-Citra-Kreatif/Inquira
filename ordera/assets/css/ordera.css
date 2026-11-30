@@ -1,5 +1,7 @@
+/* Design tokens */
 .ordera-buttons,
 .ordera-modal,
+.ordera-inline,
 .ordera-thanks {
 	--ordera-primary: #1f2937;
 	--ordera-primary-text: #ffffff;
@@ -12,9 +14,15 @@
 	--ordera-error: #b3261e;
 	--ordera-overlay: rgba(17, 24, 39, 0.6);
 	--ordera-radius: 8px;
+	--ordera-button-radius: var(--ordera-radius);
+	--ordera-input-radius: var(--ordera-radius);
+	--ordera-input-bg: var(--ordera-surface);
+	--ordera-input-border: var(--ordera-border);
+	--ordera-placeholder: #6b7280;
 	--ordera-gap: 12px;
 }
 
+/* Button group */
 .ordera-buttons {
 	display: flex;
 	flex-wrap: wrap;
@@ -24,16 +32,18 @@
 	clear: both;
 }
 
+/* Base button */
 .ordera-button {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	gap: 8px;
 	flex: 1 1 auto;
+	box-sizing: border-box;
 	min-height: 44px;
 	padding: 10px 18px;
 	border: 1px solid transparent;
-	border-radius: var(--ordera-radius);
+	border-radius: var(--ordera-button-radius);
 	background: var(--ordera-primary);
 	color: var(--ordera-primary-text);
 	font: inherit;
@@ -59,6 +69,7 @@
 	cursor: progress;
 }
 
+/* WhatsApp button */
 .ordera-button-whatsapp {
 	background: var(--ordera-whatsapp);
 	color: var(--ordera-whatsapp-text);
@@ -69,6 +80,7 @@
 	flex: 0 0 auto;
 }
 
+/* Button notice */
 .ordera-notice {
 	flex: 1 1 100%;
 	margin: 0;
@@ -80,10 +92,12 @@
 	display: none;
 }
 
+/* Replace mode */
 .ordera-replace-checkout .wc-block-cart__submit {
 	display: none;
 }
 
+/* Modal shell */
 .ordera-modal-open {
 	overflow: hidden;
 }
@@ -122,6 +136,7 @@
 	outline: none;
 }
 
+/* Modal header */
 .ordera-modal-header {
 	display: flex;
 	align-items: center;
@@ -166,12 +181,32 @@
 	outline-offset: -2px;
 }
 
+/* Modal body */
 .ordera-modal-body {
 	padding: 20px;
 	overflow-y: auto;
 	-webkit-overflow-scrolling: touch;
 }
 
+/* Inline form */
+.ordera-inline {
+	color: var(--ordera-text);
+}
+
+.ordera-inline-title {
+	margin: 0 0 4px;
+	font-size: 20px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.ordera-inline-description {
+	margin: 0 0 20px;
+	color: var(--ordera-muted);
+	font-size: 14px;
+}
+
+/* Form layout */
 .ordera-form {
 	margin: 0;
 }
@@ -180,7 +215,14 @@
 	display: none;
 }
 
+.ordera-form-fields {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	column-gap: 16px;
+}
+
 .ordera-field {
+	grid-column: 1 / -1;
 	margin: 0 0 14px;
 }
 
@@ -188,6 +230,7 @@
 	display: none;
 }
 
+/* Field label */
 .ordera-label {
 	display: block;
 	margin: 0 0 6px;
@@ -204,6 +247,16 @@
 	display: none;
 }
 
+.ordera-optional {
+	color: var(--ordera-muted);
+	font-weight: 400;
+}
+
+.ordera-optional[hidden] {
+	display: none;
+}
+
+/* Field input */
 .ordera-input {
 	display: block;
 	box-sizing: border-box;
@@ -211,13 +264,22 @@
 	min-height: 44px;
 	margin: 0;
 	padding: 10px 12px;
-	border: 1px solid var(--ordera-border);
-	border-radius: var(--ordera-radius);
-	background: var(--ordera-surface);
+	border: 1px solid var(--ordera-input-border);
+	border-radius: var(--ordera-input-radius);
+	background: var(--ordera-input-bg);
 	color: var(--ordera-text);
 	font: inherit;
 	font-size: 16px;
 	line-height: 1.4;
+}
+
+textarea.ordera-input {
+	border-radius: var(--ordera-textarea-radius, var(--ordera-input-radius));
+}
+
+.ordera-input::placeholder {
+	color: var(--ordera-placeholder);
+	opacity: 1;
 }
 
 .ordera-input:focus {
@@ -230,6 +292,7 @@
 	border-color: var(--ordera-error);
 }
 
+/* Honeypot trap */
 .ordera-field-trap {
 	position: absolute;
 	left: -9999px;
@@ -242,6 +305,7 @@
 	margin: 0 0 14px;
 }
 
+/* Form message */
 .ordera-form-message {
 	margin: 0 0 14px;
 	color: var(--ordera-error);
@@ -252,7 +316,14 @@
 	display: none;
 }
 
-.ordera-submit {
+/* Form actions */
+.ordera-form-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--ordera-gap);
+}
+
+.ordera-modal .ordera-submit {
 	width: 100%;
 }
 
@@ -261,11 +332,12 @@
 	color: var(--ordera-whatsapp-text);
 }
 
-.ordera-modal-result {
+/* Form result */
+.ordera-form-result {
 	outline: none;
 }
 
-.ordera-modal-result[hidden] {
+.ordera-form-result[hidden] {
 	display: none;
 }
 
@@ -273,6 +345,7 @@
 	margin: 0 0 14px;
 }
 
+/* Thank you */
 .ordera-thanks {
 	margin: 0 0 24px;
 	color: var(--ordera-text);
@@ -314,6 +387,7 @@
 	font-weight: 700;
 }
 
+/* Desktop */
 @media (min-width: 922px) {
 
 	.ordera-buttons-cart .ordera-button,
@@ -321,8 +395,14 @@
 	.ordera-buttons-mini-cart .ordera-button {
 		flex: 1 1 100%;
 	}
+
+	.ordera-inline .ordera-field-name,
+	.ordera-inline .ordera-field-phone {
+		grid-column: auto;
+	}
 }
 
+/* Tablet */
 @media (min-width: 545px) and (max-width: 921px) {
 
 	.ordera-modal {
@@ -332,8 +412,14 @@
 	.ordera-modal-dialog {
 		max-width: 520px;
 	}
+
+	.ordera-inline .ordera-field-name,
+	.ordera-inline .ordera-field-phone {
+		grid-column: auto;
+	}
 }
 
+/* Mobile */
 @media (max-width: 544px) {
 
 	.ordera-button {
@@ -361,6 +447,7 @@
 	}
 }
 
+/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
 
 	.ordera-button {

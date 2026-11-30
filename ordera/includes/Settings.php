@@ -1,6 +1,6 @@
 <?php
 /**
- * WooCommerce settings tab.
+ * Settings file.
  *
  * @package Ordera
  */
@@ -10,7 +10,7 @@ namespace Ordera;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Adds the "Ordera" tab under WooCommerce → Settings.
+ * Settings class.
  */
 class Settings extends \WC_Settings_Page {
 
@@ -25,7 +25,7 @@ class Settings extends \WC_Settings_Page {
 	}
 
 	/**
-	 * Sections of the tab.
+	 * Get own sections.
 	 *
 	 * @return array
 	 */
@@ -40,7 +40,7 @@ class Settings extends \WC_Settings_Page {
 	}
 
 	/**
-	 * General section.
+	 * Default settings.
 	 *
 	 * @return array
 	 */
@@ -129,7 +129,7 @@ class Settings extends \WC_Settings_Page {
 	}
 
 	/**
-	 * WhatsApp section.
+	 * WhatsApp settings.
 	 *
 	 * @return array
 	 */
@@ -177,7 +177,7 @@ class Settings extends \WC_Settings_Page {
 			),
 			array(
 				'title'   => __( 'Message template', 'ordera' ),
-				'desc'    => __( 'Placeholders: {site_name} {submission_id} {order_id} {name} {phone} {email} {address} {note} {items} {total}', 'ordera' ),
+				'desc'    => __( 'Placeholders: {site_name} {submission_id} {order_id} {name} {phone} {email} {company} {address} {note} {items} {items_plain} {item_count} {total_qty} {total}. Use {items_plain} for a product list without prices.', 'ordera' ),
 				'id'      => 'ordera_whatsapp_template',
 				'type'    => 'textarea',
 				'css'     => 'min-width:400px;height:220px;',
@@ -191,7 +191,7 @@ class Settings extends \WC_Settings_Page {
 	}
 
 	/**
-	 * Email section.
+	 * Email settings.
 	 *
 	 * @return array
 	 */
@@ -202,7 +202,7 @@ class Settings extends \WC_Settings_Page {
 			array(
 				'title' => __( 'Email', 'ordera' ),
 				'type'  => 'title',
-				'desc'  => __( 'Subject placeholders: {site_name} {submission_id} {order_id} {name} {phone} {email} {total}', 'ordera' ),
+				'desc'  => __( 'Subject placeholders: {site_name} {submission_id} {order_id} {name} {phone} {email} {company} {total}', 'ordera' ),
 				'id'    => 'ordera_email',
 			),
 			array(
@@ -256,7 +256,7 @@ class Settings extends \WC_Settings_Page {
 	}
 
 	/**
-	 * Form section.
+	 * Form settings.
 	 *
 	 * @return array
 	 */
@@ -266,6 +266,7 @@ class Settings extends \WC_Settings_Page {
 			'name'    => __( 'Name', 'ordera' ),
 			'phone'   => __( 'Phone', 'ordera' ),
 			'email'   => __( 'Email', 'ordera' ),
+			'company' => __( 'Company', 'ordera' ),
 			'address' => __( 'Address', 'ordera' ),
 			'note'    => __( 'Note', 'ordera' ),
 		);
@@ -274,7 +275,7 @@ class Settings extends \WC_Settings_Page {
 			array(
 				'title' => __( 'Form fields', 'ordera' ),
 				'type'  => 'title',
-				'desc'  => __( 'Name and phone are always required for WhatsApp. Email is always required for the email channel.', 'ordera' ),
+				'desc'  => __( 'Name and phone are always required for WhatsApp. Email is always required for the email channel. Use the [ordera_form] shortcode to show the form directly on a page.', 'ordera' ),
 				'id'    => 'ordera_form',
 			),
 		);
@@ -302,6 +303,13 @@ class Settings extends \WC_Settings_Page {
 				'type'    => 'text',
 				'default' => $defaults[ 'field_' . $key . '_label' ],
 			);
+			$settings[] = array(
+				/* translators: %s: field name. */
+				'title'   => sprintf( __( '%s placeholder', 'ordera' ), $name ),
+				'id'      => 'ordera_field_' . $key . '_placeholder',
+				'type'    => 'text',
+				'default' => '',
+			);
 		}
 
 		$settings[] = array(
@@ -313,7 +321,7 @@ class Settings extends \WC_Settings_Page {
 	}
 
 	/**
-	 * Anti-spam section.
+	 * Antispam settings.
 	 *
 	 * @return array
 	 */

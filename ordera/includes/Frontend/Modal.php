@@ -1,6 +1,6 @@
 <?php
 /**
- * Frontend modal and assets.
+ * Modal file.
  *
  * @package Ordera
  */
@@ -10,12 +10,12 @@ namespace Ordera\Frontend;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Registers the frontend assets and prints the modal form when a button needs it.
+ * Modal class.
  */
 class Modal {
 
 	/**
-	 * Whether a button was rendered on this request.
+	 * Request flag.
 	 *
 	 * @var bool
 	 */
@@ -32,7 +32,7 @@ class Modal {
 	}
 
 	/**
-	 * Ask for the modal and its assets on the current page.
+	 * Request assets.
 	 *
 	 * @return void
 	 */
@@ -52,7 +52,7 @@ class Modal {
 	}
 
 	/**
-	 * Whether Turnstile is enabled and configured.
+	 * Is turnstile active.
 	 *
 	 * @return bool
 	 */
@@ -63,7 +63,7 @@ class Modal {
 	}
 
 	/**
-	 * Register styles and scripts without enqueueing them.
+	 * Register assets.
 	 *
 	 * @return void
 	 */
@@ -75,7 +75,7 @@ class Modal {
 
 		wp_register_style( 'ordera-frontend', ORDERA_URL . 'assets/css/ordera.css', array(), ORDERA_VERSION );
 		wp_register_script( 'ordera-frontend', ORDERA_URL . 'assets/js/ordera.js', array(), ORDERA_VERSION, $script_args );
-		// phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Cloudflare serves a single unversioned script.
+		// phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- External unversioned script.
 		wp_register_script( 'ordera-turnstile', 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit', array(), null, $script_args );
 
 		$config = array(
@@ -107,20 +107,14 @@ class Modal {
 	}
 
 	/**
-	 * Print the modal once in the footer.
+	 * Get fields config.
 	 *
-	 * @return void
+	 * @return array
 	 */
-	public function render() {
-		$channels = ordera_get_enabled_channels();
-
-		if ( ! self::$requested || empty( $channels ) ) {
-			return;
-		}
-
+	public static function get_fields_config() {
 		$fields = array();
 
-		foreach ( array_keys( $channels ) as $channel_id ) {
+		foreach ( array_keys( ordera_get_enabled_channels() ) as $channel_id ) {
 			foreach ( ordera_get_form_fields( $channel_id ) as $key => $field ) {
 				if ( empty( $field['enabled'] ) ) {
 					continue;
@@ -140,22 +134,44 @@ class Modal {
 			}
 		}
 
-		$customer = WC()->customer;
-		$values   = array(
-			'name'  => $customer ? trim( $customer->get_billing_first_name() . ' ' . $customer->get_billing_last_name() ) : '',
-			'phone' => $customer ? $customer->get_billing_phone() : '',
-			'email' => $customer ? $customer->get_billing_email() : '',
-		);
+		return $fields;
+	}
 
-		if ( ! is_user_logged_in() ) {
-			$values = array();
+	/**
+	 * Get prefill values.
+	 *
+	 * @return array
+	 */
+	public static function get_prefill_values() {
+		$customer = is_user_logged_in() ? WC()->customer : null;
+
+		if ( ! $customer ) {
+			return array();
+		}
+
+		return array(
+			'name'    => trim( $customer->get_billing_first_name() . ' ' . $customer->get_billing_last_name() ),
+			'phone'   => $customer->get_billing_phone(),
+			'email'   => $customer->get_billing_email(),
+			'company' => $customer->get_billing_company(),
+		);
+	}
+
+	/**
+	 * Render output.
+	 *
+	 * @return void
+	 */
+	public function render() {
+		if ( ! self::$requested || empty( ordera_get_enabled_channels() ) ) {
+			return;
 		}
 
 		ordera_get_template(
 			'modal-form.php',
 			array(
-				'fields'    => $fields,
-				'values'    => $values,
+				'fields'    => self::get_fields_config(),
+				'values'    => self::get_prefill_values(),
 				'turnstile' => self::is_turnstile_active(),
 			)
 		);

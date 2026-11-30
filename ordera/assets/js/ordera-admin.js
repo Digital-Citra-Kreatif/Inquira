@@ -3,6 +3,7 @@
 
 	var config = window.OrderaAdmin || {};
 
+	// Delete confirm
 	document.addEventListener( 'click', function ( event ) {
 		var target = event.target instanceof Element ? event.target : null;
 		var link = target ? target.closest( '.ordera-delete-link' ) : null;
@@ -12,6 +13,7 @@
 		}
 	} );
 
+	// Bulk delete confirm
 	document.addEventListener( 'submit', function ( event ) {
 		var form = event.target;
 		var submitter = event.submitter;

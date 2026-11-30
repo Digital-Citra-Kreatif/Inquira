@@ -1,6 +1,6 @@
 <?php
 /**
- * Thank-you page.
+ * Thank you.
  *
  * @package Ordera
  */
@@ -12,7 +12,7 @@ use Ordera\Submission\Repository;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Shows the thank-you template on the page selected in the settings.
+ * Thank you.
  */
 class ThankYou {
 
@@ -26,10 +26,10 @@ class ThankYou {
 	}
 
 	/**
-	 * URL of the thank-you page for a submission.
+	 * Get URL.
 	 *
-	 * @param object $submission Submission row.
-	 * @return string Empty when no page is configured.
+	 * @param object $submission Submission.
+	 * @return string
 	 */
 	public static function get_url( $submission ) {
 		$page_id = absint( ordera_get_setting( 'thankyou_page_id' ) );
@@ -48,15 +48,15 @@ class ThankYou {
 	}
 
 	/**
-	 * Prepend the thank-you template to the configured page.
+	 * Prepend to content.
 	 *
-	 * @param string $content Page content.
+	 * @param string $content Content.
 	 * @return string
 	 */
 	public function prepend_to_content( $content ) {
 		$page_id = absint( ordera_get_setting( 'thankyou_page_id' ) );
 
-		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only view protected by a per-submission key.
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Key protected view.
 		if ( ! $page_id || ! is_page( $page_id ) || ! in_the_loop() || ! is_main_query() || empty( $_GET['ordera_thanks'] ) || empty( $_GET['key'] ) ) {
 			return $content;
 		}

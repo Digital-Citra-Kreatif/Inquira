@@ -7,21 +7,32 @@
 	var UTM_KEYS = [ 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content' ];
 	var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+	// Shared state
 	var state = {
 		channel: '',
 		context: {},
 		opener: null,
 		nonce: null,
 		noncePromise: null,
-		turnstileId: null,
 		busy: false,
-		reloadOnClose: false
+		reloadOnClose: false,
+		cartSubmitted: false
 	};
 
+	// Root lookups
 	function getModal() {
 		return document.getElementById( 'ordera-modal' );
 	}
 
+	function getInlineRoot() {
+		return document.querySelector( '[data-ordera-root="inline"]' );
+	}
+
+	function isInline( root ) {
+		return 'inline' === root.getAttribute( 'data-ordera-root' );
+	}
+
+	// UTM capture
 	function captureUtm() {
 		var params = new URLSearchParams( window.location.search );
 		var utm = {};
@@ -49,6 +60,7 @@
 		}
 	}
 
+	// Button context
 	function collectContext( opener ) {
 		var productId = opener.getAttribute( 'data-ordera-product' );
 		var context = { source: opener.getAttribute( 'data-ordera-context' ) || '' };
@@ -97,6 +109,7 @@
 		return context;
 	}
 
+	// Button notice
 	function showNotice( opener, message ) {
 		var wrapper = opener.closest( '.ordera-buttons' );
 		var notice = wrapper ? wrapper.querySelector( '.ordera-notice' ) : null;
@@ -120,6 +133,7 @@
 		}
 	}
 
+	// Nonce handling
 	function fetchNonce() {
 		var body = new URLSearchParams();
 
@@ -150,22 +164,24 @@
 		return state.noncePromise || fetchNonce();
 	}
 
-	function setupTurnstile( modal ) {
-		var container = modal.querySelector( '.ordera-turnstile' );
+	// Turnstile widget
+	function setupTurnstile( root ) {
+		var container = root.querySelector( '.ordera-turnstile' );
 
 		if ( ! container || ! config.turnstileSiteKey || ! window.turnstile ) {
 			return;
 		}
 
-		if ( null === state.turnstileId ) {
-			state.turnstileId = window.turnstile.render( container, { sitekey: config.turnstileSiteKey } );
+		if ( undefined === container.orderaWidget ) {
+			container.orderaWidget = window.turnstile.render( container, { sitekey: config.turnstileSiteKey } );
 		} else {
-			window.turnstile.reset( state.turnstileId );
+			window.turnstile.reset( container.orderaWidget );
 		}
 	}
 
-	function setMessage( modal, message ) {
-		var box = modal.querySelector( '.ordera-form-message' );
+	// Form feedback
+	function setMessage( root, message ) {
+		var box = root.querySelector( '.ordera-form-message' );
 
 		if ( ! box ) {
 			return;
@@ -175,138 +191,72 @@
 		box.hidden = ! message;
 	}
 
-	function setBusy( modal, busy ) {
-		var submit = modal.querySelector( '.ordera-submit' );
-		var label = modal.querySelector( '.ordera-submit-label' );
-		var labels = i18n.submit || {};
+	function setBusy( root, busy, trigger ) {
+		var label = trigger ? trigger.querySelector( '.ordera-button-label' ) : null;
 
 		state.busy = busy;
 
-		if ( submit ) {
-			submit.disabled = busy;
+		root.querySelectorAll( '.ordera-submit' ).forEach( function ( button ) {
+			button.disabled = busy;
+		} );
+
+		if ( trigger ) {
+			trigger.disabled = busy;
 		}
 
-		if ( label ) {
-			label.textContent = busy ? i18n.sending : ( labels[ state.channel ] || label.textContent );
+		if ( ! label ) {
+			return;
+		}
+
+		if ( busy ) {
+			label.setAttribute( 'data-ordera-label', label.textContent );
+			label.textContent = i18n.sending;
+		} else if ( label.hasAttribute( 'data-ordera-label' ) ) {
+			label.textContent = label.getAttribute( 'data-ordera-label' );
+			label.removeAttribute( 'data-ordera-label' );
 		}
 	}
 
-	function applyChannel( modal, channel ) {
-		modal.setAttribute( 'data-ordera-channel', channel );
+	// Channel rules
+	function applyChannel( root, channel ) {
+		var inline = isInline( root );
 
-		modal.querySelectorAll( '.ordera-field[data-ordera-show]' ).forEach( function ( field ) {
-			var visible = field.getAttribute( 'data-ordera-show' ).split( ' ' ).indexOf( channel ) !== -1;
-			var required = visible && field.getAttribute( 'data-ordera-required' ).split( ' ' ).indexOf( channel ) !== -1;
+		root.setAttribute( 'data-ordera-channel', channel );
+
+		root.querySelectorAll( '.ordera-field[data-ordera-show]' ).forEach( function ( field ) {
+			var shown = field.getAttribute( 'data-ordera-show' ).split( ' ' ).indexOf( channel ) !== -1;
+			var visible = inline || shown;
+			var required = shown && field.getAttribute( 'data-ordera-required' ).split( ' ' ).indexOf( channel ) !== -1;
 			var input = field.querySelector( '.ordera-input' );
 			var marker = field.querySelector( '.ordera-required' );
+			var optional = field.querySelector( '.ordera-optional' );
 
 			field.hidden = ! visible;
 
 			if ( input ) {
 				input.disabled = ! visible;
 				input.required = required;
-				input.removeAttribute( 'aria-invalid' );
 
 				if ( required ) {
 					input.setAttribute( 'aria-required', 'true' );
 				} else {
 					input.removeAttribute( 'aria-required' );
+					input.removeAttribute( 'aria-invalid' );
 				}
 			}
 
 			if ( marker ) {
 				marker.hidden = ! required;
 			}
-		} );
-	}
 
-	Ordera.openModal = function ( channel, context, opener ) {
-		var modal = getModal();
-		var form;
-		var result;
-		var first;
-
-		if ( ! modal ) {
-			return;
-		}
-
-		context = context || {};
-
-		if ( context.error ) {
-			if ( opener ) {
-				showNotice( opener, context.error );
+			if ( optional ) {
+				optional.hidden = required;
 			}
-			return;
-		}
-
-		clearNotice( opener );
-
-		state.channel = channel;
-		state.context = context;
-		state.opener = opener || document.activeElement;
-
-		form = modal.querySelector( '.ordera-form' );
-		result = modal.querySelector( '.ordera-modal-result' );
-
-		applyChannel( modal, channel );
-		setMessage( modal, '' );
-		setBusy( modal, false );
-
-		form.hidden = false;
-		result.hidden = true;
-		result.textContent = '';
-		modal.hidden = false;
-		document.documentElement.classList.add( 'ordera-modal-open' );
-
-		first = form.querySelector( '.ordera-input:not([disabled])' );
-		( first || modal.querySelector( '.ordera-modal-dialog' ) ).focus();
-
-		ensureNonce();
-		setupTurnstile( modal );
-	};
-
-	Ordera.closeModal = function () {
-		var modal = getModal();
-
-		if ( ! modal || modal.hidden ) {
-			return;
-		}
-
-		modal.hidden = true;
-		document.documentElement.classList.remove( 'ordera-modal-open' );
-
-		if ( state.reloadOnClose ) {
-			window.location.reload();
-			return;
-		}
-
-		if ( state.opener && document.contains( state.opener ) ) {
-			state.opener.focus();
-		}
-	};
-
-	function trapFocus( modal, event ) {
-		var items = Array.prototype.filter.call( modal.querySelectorAll( FOCUSABLE ), function ( el ) {
-			return el.offsetParent !== null;
 		} );
-		var first = items[ 0 ];
-		var last = items[ items.length - 1 ];
-
-		if ( ! items.length ) {
-			event.preventDefault();
-			return;
-		}
-
-		if ( event.shiftKey && ( document.activeElement === first || ! modal.contains( document.activeElement ) ) ) {
-			event.preventDefault();
-			last.focus();
-		} else if ( ! event.shiftKey && document.activeElement === last ) {
-			event.preventDefault();
-			first.focus();
-		}
 	}
 
-	function validate( modal, form ) {
+	// Client validation
+	function validate( root, form ) {
 		var invalid = null;
 
 		form.querySelectorAll( '.ordera-input:not([disabled])' ).forEach( function ( input ) {
@@ -321,7 +271,7 @@
 		} );
 
 		if ( invalid ) {
-			setMessage( modal, i18n.required );
+			setMessage( root, i18n.required );
 			invalid.focus();
 			return false;
 		}
@@ -329,14 +279,14 @@
 		return true;
 	}
 
-	function buildBody( form, nonce ) {
+	// Request payload
+	function buildBody( form, nonce, channel, context ) {
 		var body = new FormData( form );
-		var context = state.context;
 		var utm = readUtm();
 
 		body.append( 'action', 'ordera_submit' );
 		body.append( 'nonce', nonce || '' );
-		body.append( 'channel', state.channel );
+		body.append( 'channel', channel );
 		body.append( 'source_url', window.location.href );
 
 		if ( context.productId ) {
@@ -359,12 +309,13 @@
 		return body;
 	}
 
-	function send( form, retried ) {
+	// AJAX submit
+	function send( form, channel, context, retried ) {
 		return ensureNonce().then( function ( nonce ) {
 			return window.fetch( config.ajaxUrl, {
 				method: 'POST',
 				credentials: 'same-origin',
-				body: buildBody( form, nonce )
+				body: buildBody( form, nonce, channel, context )
 			} );
 		} ).then( function ( response ) {
 			return response.json();
@@ -372,15 +323,15 @@
 			if ( json && ! json.success && json.data && 'nonce' === json.data.code && ! retried ) {
 				state.nonce = null;
 				state.noncePromise = null;
-				return send( form, true );
+				return send( form, channel, context, true );
 			}
 
 			return json;
 		} );
 	}
 
-	function showRedirect( modal, url ) {
-		var result = modal.querySelector( '.ordera-modal-result' );
+	// Success handling
+	function showRedirect( result, url ) {
 		var text = document.createElement( 'p' );
 		var link = document.createElement( 'a' );
 
@@ -396,10 +347,14 @@
 		result.appendChild( link );
 	}
 
-	function handleSuccess( modal, form, data ) {
-		var result = modal.querySelector( '.ordera-modal-result' );
+	function handleSuccess( root, form, context, data ) {
+		var result = root.querySelector( '.ordera-form-result' );
 
-		state.reloadOnClose = ! state.context.productId;
+		if ( ! context.productId ) {
+			state.cartSubmitted = true;
+			state.reloadOnClose = ! isInline( root );
+		}
+
 		form.reset();
 		form.hidden = true;
 		result.hidden = false;
@@ -408,7 +363,7 @@
 
 		if ( data.redirect ) {
 			if ( /^https:\/\/wa\.me\//.test( data.redirect ) ) {
-				showRedirect( modal, data.redirect );
+				showRedirect( result, data.redirect );
 			}
 
 			window.location.href = data.redirect;
@@ -417,58 +372,197 @@
 
 		result.innerHTML = data.html || '';
 		result.focus();
+
+		if ( isInline( root ) && result.scrollIntoView ) {
+			result.scrollIntoView( { block: 'center' } );
+		}
 	}
 
-	function onSubmit( event ) {
-		var form = event.target;
-		var modal = getModal();
+	// Submit flow
+	function submitRoot( root, channel, context, trigger ) {
+		var form = root.querySelector( '.ordera-form' );
 
-		if ( ! modal || ! form.classList || ! form.classList.contains( 'ordera-form' ) ) {
+		if ( ! form || state.busy || ! channel ) {
 			return;
 		}
 
-		event.preventDefault();
+		applyChannel( root, channel );
 
-		if ( state.busy || ! validate( modal, form ) ) {
+		if ( ! validate( root, form ) ) {
 			return;
 		}
 
-		setMessage( modal, '' );
-		setBusy( modal, true );
+		setMessage( root, '' );
+		setBusy( root, true, trigger );
 
-		send( form, false ).then( function ( json ) {
+		send( form, channel, context, false ).then( function ( json ) {
 			var field;
 
-			setBusy( modal, false );
+			setBusy( root, false, trigger );
 
 			if ( json && json.success ) {
-				handleSuccess( modal, form, json.data || {} );
+				handleSuccess( root, form, context, json.data || {} );
 				return;
 			}
 
-			setMessage( modal, json && json.data && json.data.message ? json.data.message : i18n.error );
-			setupTurnstile( modal );
+			setMessage( root, json && json.data && json.data.message ? json.data.message : i18n.error );
+			setupTurnstile( root );
 
 			field = json && json.data && json.data.field ? form.querySelector( '[name="ordera_' + json.data.field + '"]' ) : null;
 
 			if ( field ) {
 				field.setAttribute( 'aria-invalid', 'true' );
 				field.focus();
+			} else if ( isInline( root ) ) {
+				root.querySelector( '.ordera-form-message' ).scrollIntoView( { block: 'center' } );
 			}
 		} ).catch( function () {
-			setBusy( modal, false );
-			setMessage( modal, i18n.error );
-			setupTurnstile( modal );
+			setBusy( root, false, trigger );
+			setMessage( root, i18n.error );
+			setupTurnstile( root );
 		} );
 	}
 
-	document.addEventListener( 'click', function ( event ) {
+	// Modal controls
+	Ordera.openModal = function ( channel, context, opener ) {
+		var modal = getModal();
+		var root;
+		var form;
+		var result;
+		var label;
+		var first;
+		var labels = i18n.submit || {};
+
+		if ( ! modal ) {
+			return;
+		}
+
+		context = context || {};
+
+		if ( context.error ) {
+			if ( opener ) {
+				showNotice( opener, context.error );
+			}
+			return;
+		}
+
+		clearNotice( opener );
+
+		state.channel = channel;
+		state.context = context;
+		state.opener = opener || document.activeElement;
+
+		root = modal.querySelector( '[data-ordera-root]' );
+		form = root.querySelector( '.ordera-form' );
+		result = root.querySelector( '.ordera-form-result' );
+		label = form.querySelector( '.ordera-submit .ordera-button-label' );
+
+		modal.setAttribute( 'data-ordera-channel', channel );
+		applyChannel( root, channel );
+		setMessage( root, '' );
+
+		if ( label && labels[ channel ] ) {
+			label.textContent = labels[ channel ];
+		}
+
+		form.hidden = false;
+		result.hidden = true;
+		result.textContent = '';
+		modal.hidden = false;
+		document.documentElement.classList.add( 'ordera-modal-open' );
+
+		first = form.querySelector( '.ordera-input:not([disabled])' );
+		( first || modal.querySelector( '.ordera-modal-dialog' ) ).focus();
+
+		ensureNonce();
+		setupTurnstile( root );
+	};
+
+	Ordera.closeModal = function () {
+		var modal = getModal();
+
+		if ( ! modal || modal.hidden ) {
+			return;
+		}
+
+		modal.hidden = true;
+		document.documentElement.classList.remove( 'ordera-modal-open' );
+
+		if ( state.reloadOnClose ) {
+			window.location.reload();
+			return;
+		}
+
+		if ( state.opener && document.contains( state.opener ) ) {
+			state.opener.focus();
+		}
+	};
+
+	// Focus trap
+	function trapFocus( modal, event ) {
+		var items = Array.prototype.filter.call( modal.querySelectorAll( FOCUSABLE ), function ( el ) {
+			return el.offsetParent !== null;
+		} );
+		var first = items[ 0 ];
+		var last = items[ items.length - 1 ];
+
+		if ( ! items.length ) {
+			event.preventDefault();
+			return;
+		}
+
+		if ( event.shiftKey && ( document.activeElement === first || ! modal.contains( document.activeElement ) ) ) {
+			event.preventDefault();
+			last.focus();
+		} else if ( ! event.shiftKey && document.activeElement === last ) {
+			event.preventDefault();
+			first.focus();
+		}
+	}
+
+	// Event handlers
+	function onSubmit( event ) {
+		var form = event.target;
+		var root = form.closest ? form.closest( '[data-ordera-root]' ) : null;
+		var trigger = event.submitter || null;
+
+		if ( ! root || ! form.classList.contains( 'ordera-form' ) ) {
+			return;
+		}
+
+		event.preventDefault();
+
+		if ( isInline( root ) ) {
+			submitRoot(
+				root,
+				( trigger && trigger.getAttribute( 'data-ordera-channel' ) ) || root.getAttribute( 'data-ordera-channel' ),
+				{ source: 'inline' },
+				trigger || root.querySelector( '.ordera-submit' )
+			);
+			return;
+		}
+
+		submitRoot( root, state.channel, state.context, trigger || root.querySelector( '.ordera-submit' ) );
+	}
+
+	function onClick( event ) {
 		var target = event.target instanceof Element ? event.target : null;
 		var opener = target ? target.closest( '[data-ordera-open]' ) : null;
+		var inline;
+		var context;
 
 		if ( opener ) {
 			event.preventDefault();
-			Ordera.openModal( opener.getAttribute( 'data-ordera-open' ), collectContext( opener ), opener );
+
+			context = collectContext( opener );
+			inline = getInlineRoot();
+
+			if ( inline && ! context.productId && ! inline.querySelector( '.ordera-form' ).hidden ) {
+				submitRoot( inline, opener.getAttribute( 'data-ordera-open' ), { source: 'inline' }, opener );
+				return;
+			}
+
+			Ordera.openModal( opener.getAttribute( 'data-ordera-open' ), context, opener );
 			return;
 		}
 
@@ -476,7 +570,28 @@
 			event.preventDefault();
 			Ordera.closeModal();
 		}
-	} );
+	}
+
+	// Inline form
+	function initInline() {
+		var root = getInlineRoot();
+
+		if ( ! root ) {
+			return;
+		}
+
+		applyChannel( root, root.getAttribute( 'data-ordera-channel' ) );
+
+		root.addEventListener( 'focusin', function prepare() {
+			root.removeEventListener( 'focusin', prepare );
+			ensureNonce();
+			setupTurnstile( root );
+		} );
+	}
+
+	// Event bindings
+	document.addEventListener( 'click', onClick );
+	document.addEventListener( 'submit', onSubmit );
 
 	document.addEventListener( 'keydown', function ( event ) {
 		var modal = getModal();
@@ -493,7 +608,12 @@
 		}
 	} );
 
-	document.addEventListener( 'submit', onSubmit );
+	window.addEventListener( 'pageshow', function ( event ) {
+		if ( event.persisted && state.cartSubmitted ) {
+			window.location.reload();
+		}
+	} );
 
 	captureUtm();
+	initInline();
 }() );

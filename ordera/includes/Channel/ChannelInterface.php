@@ -1,6 +1,6 @@
 <?php
 /**
- * Channel contract.
+ * Channel interface.
  *
  * @package Ordera
  */
@@ -10,44 +10,44 @@ namespace Ordera\Channel;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * A way for the customer to send an order request.
+ * Channel interface.
  */
 interface ChannelInterface {
 
 	/**
-	 * Channel ID.
+	 * Get ID.
 	 *
 	 * @return string
 	 */
 	public function get_id();
 
 	/**
-	 * Button label.
+	 * Get label.
 	 *
 	 * @return string
 	 */
 	public function get_label();
 
 	/**
-	 * Whether the channel is switched on and usable.
+	 * Is enabled.
 	 *
 	 * @return bool
 	 */
 	public function is_enabled();
 
 	/**
-	 * Add channel-specific data before the submission is stored.
+	 * Prepare data.
 	 *
-	 * @param array $data Submission data.
+	 * @param array $data Data.
 	 * @return array
 	 */
 	public function prepare( array $data );
 
 	/**
-	 * Run the channel action for a stored submission.
+	 * Dispatch channel.
 	 *
-	 * @param object $submission Submission row.
-	 * @return array Response data for the browser: `redirect` and/or `html`.
+	 * @param object $submission Submission.
+	 * @return array
 	 */
 	public function dispatch( $submission );
 }

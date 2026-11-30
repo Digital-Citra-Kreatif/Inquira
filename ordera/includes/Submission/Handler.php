@@ -1,6 +1,6 @@
 <?php
 /**
- * AJAX submission handler.
+ * Handler file.
  *
  * @package Ordera
  */
@@ -12,12 +12,12 @@ use Ordera\Woo\OrderBridge;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Receives the form, stores the submission, then hands over to the channel.
+ * Handler class.
  */
 class Handler {
 
 	/**
-	 * Register AJAX endpoints.
+	 * Register hooks.
 	 *
 	 * @return void
 	 */
@@ -29,7 +29,7 @@ class Handler {
 	}
 
 	/**
-	 * Return a fresh nonce so cached pages never submit a stale one.
+	 * Send nonce.
 	 *
 	 * @return void
 	 */
@@ -39,7 +39,7 @@ class Handler {
 	}
 
 	/**
-	 * Handle a form submission.
+	 * Handle submission.
 	 *
 	 * @return void
 	 */
@@ -108,9 +108,9 @@ class Handler {
 		$data = $channel->prepare( $data );
 
 		/**
-		 * Fires right before a submission is stored.
+		 * Before submission action.
 		 *
-		 * @param array $data Submission data.
+		 * @param array $data Data.
 		 */
 		do_action( 'ordera_before_submission_save', $data );
 
@@ -124,20 +124,20 @@ class Handler {
 		$limiter->hit( $ip );
 
 		/**
-		 * Fires after a submission is stored.
+		 * Submission created action.
 		 *
 		 * @param int   $submission_id Submission ID.
-		 * @param array $data          Submission data.
+		 * @param array $data          Data.
 		 */
 		do_action( 'ordera_submission_created', $submission_id, $data );
 
 		$submission = $repository->get( $submission_id );
 
 		/**
-		 * Filters whether a WooCommerce order is created for the submission.
+		 * Should create filter.
 		 *
-		 * @param bool   $create     Whether to create the order.
-		 * @param object $submission Submission row.
+		 * @param bool   $create     Create.
+		 * @param object $submission Submission.
 		 */
 		if ( apply_filters( 'ordera_should_create_order', ordera_is_enabled( 'create_order' ), $submission ) ) {
 			$order_id = ( new OrderBridge() )->create_order( $submission, $lines );
@@ -164,10 +164,10 @@ class Handler {
 	}
 
 	/**
-	 * Verify the Cloudflare Turnstile token when Turnstile is enabled.
+	 * Verify turnstile.
 	 *
-	 * @param array  $raw Unslashed request data.
-	 * @param string $ip  Visitor IP address.
+	 * @param array  $raw Raw.
+	 * @param string $ip  IP.
 	 * @return bool
 	 */
 	private function verify_turnstile( array $raw, $ip ) {
@@ -205,9 +205,9 @@ class Handler {
 	}
 
 	/**
-	 * Keep only known UTM keys.
+	 * Sanitize UTM.
 	 *
-	 * @param mixed $utm Raw UTM data.
+	 * @param mixed $utm UTM.
 	 * @return array
 	 */
 	private function sanitize_utm( $utm ) {
@@ -227,12 +227,12 @@ class Handler {
 	}
 
 	/**
-	 * Send a JSON error and stop.
+	 * Send error.
 	 *
-	 * @param string $message Error message.
-	 * @param int    $status  HTTP status code.
-	 * @param string $code    Machine-readable error code.
-	 * @param mixed  $data    Extra error data.
+	 * @param string $message Message.
+	 * @param int    $status  Status.
+	 * @param string $code    Code.
+	 * @param mixed  $data    Data.
 	 * @return void
 	 */
 	private function fail( $message, $status, $code = 'error', $data = null ) {

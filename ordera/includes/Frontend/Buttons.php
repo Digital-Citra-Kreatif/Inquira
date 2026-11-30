@@ -1,6 +1,6 @@
 <?php
 /**
- * Frontend buttons.
+ * Buttons file.
  *
  * @package Ordera
  */
@@ -12,7 +12,7 @@ use Ordera\Woo\CheckoutMode;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Renders the Ordera buttons on the configured WooCommerce locations.
+ * Buttons class.
  */
 class Buttons {
 
@@ -32,9 +32,9 @@ class Buttons {
 	}
 
 	/**
-	 * Whether buttons should show on a location.
+	 * Has placement.
 	 *
-	 * @param string $placement One of single_product, cart, checkout, mini_cart.
+	 * @param string $placement Placement.
 	 * @return bool
 	 */
 	public static function has_placement( $placement ) {
@@ -50,10 +50,10 @@ class Buttons {
 	}
 
 	/**
-	 * Build the buttons markup.
+	 * Render output.
 	 *
-	 * @param string $context Where the buttons are shown.
-	 * @param array  $args    Optional `channel` and `product_id`.
+	 * @param string $context Context.
+	 * @param array  $args    Args.
 	 * @return string
 	 */
 	public static function render( $context, array $args = array() ) {
@@ -85,11 +85,11 @@ class Buttons {
 			);
 
 			/**
-			 * Filters the markup of a single button.
+			 * Button HTML filter.
 			 *
-			 * @param string $button     Button HTML.
+			 * @param string $button     Button.
 			 * @param string $channel_id Channel ID.
-			 * @param string $context    Where the button is shown.
+			 * @param string $context    Context.
 			 */
 			$html .= apply_filters( 'ordera_button_html', $button, $channel_id, $context );
 		}
@@ -98,7 +98,7 @@ class Buttons {
 	}
 
 	/**
-	 * Enqueue assets early on pages that are known to show buttons.
+	 * Maybe enqueue.
 	 *
 	 * @return void
 	 */
@@ -114,7 +114,7 @@ class Buttons {
 	}
 
 	/**
-	 * Single product: after the add to cart button.
+	 * Render single product.
 	 *
 	 * @return void
 	 */
@@ -125,50 +125,50 @@ class Buttons {
 			return;
 		}
 
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup comes from escaped templates.
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in templates.
 		echo self::render( 'single_product', array( 'product_id' => $product->get_id() ) );
 	}
 
 	/**
-	 * Classic cart: below the proceed to checkout button.
+	 * Render cart.
 	 *
 	 * @return void
 	 */
 	public function render_cart() {
 		if ( self::has_placement( 'cart' ) ) {
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup comes from escaped templates.
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in templates.
 			echo self::render( 'cart' );
 		}
 	}
 
 	/**
-	 * Classic checkout: below the place order button.
+	 * Render checkout.
 	 *
 	 * @return void
 	 */
 	public function render_checkout() {
 		if ( self::has_placement( 'checkout' ) ) {
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup comes from escaped templates.
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in templates.
 			echo self::render( 'checkout' );
 		}
 	}
 
 	/**
-	 * Mini cart widget: below its buttons.
+	 * Render mini cart.
 	 *
 	 * @return void
 	 */
 	public function render_mini_cart() {
 		if ( self::has_placement( 'mini_cart' ) && WC()->cart && ! WC()->cart->is_empty() ) {
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup comes from escaped templates.
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in templates.
 			echo self::render( 'mini_cart' );
 		}
 	}
 
 	/**
-	 * Cart block: the block is rendered by React, so the buttons go right below it.
+	 * Append to cart.
 	 *
-	 * @param string $content Block markup.
+	 * @param string $content Content.
 	 * @return string
 	 */
 	public function append_to_cart_block( $content ) {
@@ -176,9 +176,9 @@ class Buttons {
 	}
 
 	/**
-	 * Checkout block: the buttons go right below it.
+	 * Append to checkout.
 	 *
-	 * @param string $content Block markup.
+	 * @param string $content Content.
 	 * @return string
 	 */
 	public function append_to_checkout_block( $content ) {
@@ -186,10 +186,10 @@ class Buttons {
 	}
 
 	/**
-	 * Append buttons to a cart or checkout block.
+	 * Append to block.
 	 *
-	 * @param string $content   Block markup.
-	 * @param string $placement Placement key.
+	 * @param string $content   Content.
+	 * @param string $placement Placement.
 	 * @return string
 	 */
 	private function append_to_block( $content, $placement ) {

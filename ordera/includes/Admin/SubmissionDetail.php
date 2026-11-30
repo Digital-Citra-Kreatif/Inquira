@@ -1,6 +1,6 @@
 <?php
 /**
- * Submission detail screen.
+ * Submission detail.
  *
  * @package Ordera
  */
@@ -12,12 +12,12 @@ use Ordera\Submission\Repository;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Shows one submission with its items, source, notes and status history.
+ * Submission detail.
  */
 class SubmissionDetail {
 
 	/**
-	 * Handle the status and note forms.
+	 * Handle actions.
 	 *
 	 * @return void
 	 */
@@ -65,9 +65,9 @@ class SubmissionDetail {
 	}
 
 	/**
-	 * Render the detail screen.
+	 * Render output.
 	 *
-	 * @param int $id Submission ID.
+	 * @param int $id ID.
 	 * @return void
 	 */
 	public function render( $id ) {
@@ -86,10 +86,10 @@ class SubmissionDetail {
 	}
 
 	/**
-	 * Render a submission.
+	 * Render submission.
 	 *
-	 * @param object   $submission Submission row.
-	 * @param object[] $notes      Notes, newest first.
+	 * @param object   $submission Submission.
+	 * @param object[] $notes      Notes.
 	 * @return void
 	 */
 	private function render_submission( $submission, array $notes ) {
@@ -159,6 +159,12 @@ class SubmissionDetail {
 									<?php endif; ?>
 								</td>
 							</tr>
+							<?php if ( ! empty( $submission->company ) ) : ?>
+								<tr>
+									<th scope="row"><?php esc_html_e( 'Company', 'ordera' ); ?></th>
+									<td><?php echo esc_html( $submission->company ); ?></td>
+								</tr>
+							<?php endif; ?>
 							<tr>
 								<th scope="row"><?php esc_html_e( 'Address', 'ordera' ); ?></th>
 								<td><?php echo $submission->address ? nl2br( esc_html( $submission->address ) ) : '&mdash;'; ?></td>

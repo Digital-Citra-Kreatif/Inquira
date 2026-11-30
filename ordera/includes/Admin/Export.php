@@ -1,6 +1,6 @@
 <?php
 /**
- * CSV export.
+ * Export file.
  *
  * @package Ordera
  */
@@ -12,14 +12,14 @@ use Ordera\Submission\Repository;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Streams submissions as a UTF-8 CSV that opens cleanly in Excel.
+ * Export class.
  */
 class Export {
 
 	/**
-	 * Send the CSV and stop.
+	 * Stream CSV.
 	 *
-	 * @param array $filters List filters, or `ids` for a selection.
+	 * @param array $filters Filters.
 	 * @return void
 	 */
 	public function stream( array $filters ) {
@@ -57,6 +57,7 @@ class Export {
 				__( 'Name', 'ordera' ),
 				__( 'Phone', 'ordera' ),
 				__( 'Email', 'ordera' ),
+				__( 'Company', 'ordera' ),
 				__( 'Address', 'ordera' ),
 				__( 'Note', 'ordera' ),
 				__( 'Items', 'ordera' ),
@@ -89,11 +90,9 @@ class Export {
 	}
 
 	/**
-	 * Build one CSV row.
+	 * Build row.
 	 *
-	 * Phone numbers get a leading tab so Excel keeps them as text instead of scientific notation.
-	 *
-	 * @param object $item Submission.
+	 * @param object $item Item.
 	 * @return array
 	 */
 	private function build_row( $item ) {
@@ -117,6 +116,7 @@ class Export {
 			$this->escape( $item->name ),
 			'' !== (string) $item->phone ? "\t" . $item->phone : '',
 			$this->escape( (string) $item->email ),
+			$this->escape( isset( $item->company ) ? (string) $item->company : '' ),
 			$this->escape( (string) $item->address ),
 			$this->escape( (string) $item->note ),
 			$this->escape( implode( '; ', $items ) ),
@@ -133,9 +133,9 @@ class Export {
 	}
 
 	/**
-	 * Neutralize values a spreadsheet would run as a formula.
+	 * Escape cell.
 	 *
-	 * @param string $value Cell value.
+	 * @param string $value Value.
 	 * @return string
 	 */
 	private function escape( $value ) {
@@ -149,10 +149,10 @@ class Export {
 	}
 
 	/**
-	 * Write a CSV line.
+	 * Write row.
 	 *
-	 * @param resource $output Stream.
-	 * @param array    $row    Cells.
+	 * @param resource $output Output.
+	 * @param array    $row    Row.
 	 * @return void
 	 */
 	private function write( $output, array $row ) {

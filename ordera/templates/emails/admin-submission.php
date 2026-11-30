@@ -1,15 +1,9 @@
 <?php
 /**
- * Admin notification email body.
- *
- * Rendered inside the WooCommerce email header and footer.
- * Override by copying to yourtheme/ordera/emails/admin-submission.php.
+ * Admin submission email.
  *
  * @package Ordera
- *
- * @var array $args {
- *     @type object $submission Submission row.
- * }
+ * @var array $args Template args.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -20,6 +14,7 @@ $ordera_rows       = array(
 	__( 'Name', 'ordera' )    => $ordera_submission->name,
 	__( 'Phone', 'ordera' )   => $ordera_submission->phone,
 	__( 'Email', 'ordera' )   => $ordera_submission->email,
+	__( 'Company', 'ordera' ) => isset( $ordera_submission->company ) ? $ordera_submission->company : '',
 	__( 'Address', 'ordera' ) => $ordera_submission->address,
 	__( 'Note', 'ordera' )    => $ordera_submission->note,
 );

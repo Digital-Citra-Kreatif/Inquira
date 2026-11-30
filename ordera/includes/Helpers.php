@@ -1,6 +1,6 @@
 <?php
 /**
- * Global helper functions.
+ * Helper functions.
  *
  * @package Ordera
  */
@@ -8,7 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Default values for every Ordera setting, keyed without the `ordera_` prefix.
+ * Default settings.
  *
  * @return array
  */
@@ -42,6 +42,9 @@ function ordera_default_settings() {
 		'field_email_enabled'         => 'yes',
 		'field_email_required'        => 'no',
 		'field_email_label'           => __( 'Email', 'ordera' ),
+		'field_company_enabled'       => 'no',
+		'field_company_required'      => 'no',
+		'field_company_label'         => __( 'Company', 'ordera' ),
 		'field_address_enabled'       => 'yes',
 		'field_address_required'      => 'no',
 		'field_address_label'         => __( 'Address', 'ordera' ),
@@ -57,9 +60,9 @@ function ordera_default_settings() {
 }
 
 /**
- * Get a setting value, falling back to the plugin default.
+ * Get setting.
  *
- * @param string $key Setting key without the `ordera_` prefix.
+ * @param string $key Key.
  * @return mixed
  */
 function ordera_get_setting( $key ) {
@@ -79,9 +82,9 @@ function ordera_get_setting( $key ) {
 }
 
 /**
- * Whether a yes/no setting is switched on.
+ * Is enabled.
  *
- * @param string $key Setting key without the `ordera_` prefix.
+ * @param string $key Key.
  * @return bool
  */
 function ordera_is_enabled( $key ) {
@@ -89,9 +92,9 @@ function ordera_is_enabled( $key ) {
 }
 
 /**
- * Full table name for an Ordera table.
+ * Get table name.
  *
- * @param string $name Either `submissions` or `submission_notes`.
+ * @param string $name Name.
  * @return string
  */
 function ordera_table( $name ) {
@@ -101,7 +104,7 @@ function ordera_table( $name ) {
 }
 
 /**
- * All registered channels keyed by ID.
+ * Get channels.
  *
  * @return \Ordera\Channel\ChannelInterface[]
  */
@@ -119,7 +122,7 @@ function ordera_get_channels() {
 }
 
 /**
- * Channels that are enabled and usable.
+ * Get enabled channels.
  *
  * @return \Ordera\Channel\ChannelInterface[]
  */
@@ -136,7 +139,7 @@ function ordera_get_enabled_channels() {
 }
 
 /**
- * Submission statuses and their labels.
+ * Get statuses.
  *
  * @return array
  */
@@ -150,9 +153,9 @@ function ordera_get_statuses() {
 }
 
 /**
- * Human label for a submission status.
+ * Get status label.
  *
- * @param string $status Status key.
+ * @param string $status Status.
  * @return string
  */
 function ordera_get_status_label( $status ) {
@@ -162,9 +165,9 @@ function ordera_get_status_label( $status ) {
 }
 
 /**
- * Human label for a channel.
+ * Get channel label.
  *
- * @param string $channel Channel ID.
+ * @param string $channel Channel.
  * @return string
  */
 function ordera_get_channel_label( $channel ) {
@@ -177,11 +180,9 @@ function ordera_get_channel_label( $channel ) {
 }
 
 /**
- * Form field configuration.
+ * Get form fields.
  *
- * When a channel is given, the fields that channel cannot work without are forced on.
- *
- * @param string $channel Optional channel ID.
+ * @param string $channel Channel.
  * @return array
  */
 function ordera_get_form_fields( $channel = '' ) {
@@ -189,6 +190,7 @@ function ordera_get_form_fields( $channel = '' ) {
 		'name'    => array( 'text', 'name' ),
 		'phone'   => array( 'tel', 'tel' ),
 		'email'   => array( 'email', 'email' ),
+		'company' => array( 'text', 'organization' ),
 		'address' => array( 'textarea', 'street-address' ),
 		'note'    => array( 'textarea', 'off' ),
 	);
@@ -200,15 +202,16 @@ function ordera_get_form_fields( $channel = '' ) {
 			'label'        => (string) ordera_get_setting( 'field_' . $key . '_label' ),
 			'type'         => $type[0],
 			'autocomplete' => $type[1],
+			'placeholder'  => (string) get_option( 'ordera_field_' . $key . '_placeholder', '' ),
 			'enabled'      => ordera_is_enabled( 'field_' . $key . '_enabled' ),
 			'required'     => ordera_is_enabled( 'field_' . $key . '_required' ),
 		);
 	}
 
 	/**
-	 * Filters the form field configuration.
+	 * Form fields filter.
 	 *
-	 * @param array $fields Field configuration keyed by field name.
+	 * @param array $fields Fields.
 	 */
 	$fields = (array) apply_filters( 'ordera_form_fields', $fields );
 	$fields = array_intersect_key( $fields, $types );
@@ -237,18 +240,18 @@ function ordera_get_form_fields( $channel = '' ) {
 }
 
 /**
- * Normalize a phone number to international digits (default country code 62).
+ * Normalize phone.
  *
- * @param string $phone Raw phone number.
- * @return string Digits only, or an empty string when the number is not plausible.
+ * @param string $phone Phone.
+ * @return string
  */
 function ordera_normalize_phone( $phone ) {
 	$digits = preg_replace( '/\D+/', '', (string) $phone );
 
 	/**
-	 * Filters the country code used when normalizing local phone numbers.
+	 * Phone country filter.
 	 *
-	 * @param string $code Country calling code, digits only.
+	 * @param string $code Code.
 	 */
 	$code = preg_replace( '/\D+/', '', (string) apply_filters( 'ordera_phone_country_code', '62' ) );
 
@@ -272,7 +275,7 @@ function ordera_normalize_phone( $phone ) {
 }
 
 /**
- * Current visitor IP address.
+ * Get client IP.
  *
  * @return string
  */
@@ -284,9 +287,9 @@ function ordera_get_client_ip() {
 	}
 
 	/**
-	 * Filters the detected visitor IP address.
+	 * Client IP filter.
 	 *
-	 * @param string $ip IP address.
+	 * @param string $ip IP.
 	 */
 	$ip = (string) apply_filters( 'ordera_client_ip', $ip );
 
@@ -294,10 +297,10 @@ function ordera_get_client_ip() {
 }
 
 /**
- * Locate a template, preferring `yourtheme/ordera/`.
+ * Locate template.
  *
- * @param string $name Template path relative to the templates directory.
- * @return string Absolute path, or an empty string when missing.
+ * @param string $name Name.
+ * @return string
  */
 function ordera_locate_template( $name ) {
 	$name = ltrim( str_replace( '..', '', $name ), '/' );
@@ -308,10 +311,10 @@ function ordera_locate_template( $name ) {
 	}
 
 	/**
-	 * Filters the resolved template path.
+	 * Locate template filter.
 	 *
-	 * @param string $path Absolute template path.
-	 * @param string $name Requested template name.
+	 * @param string $path Path.
+	 * @param string $name Name.
 	 */
 	$path = (string) apply_filters( 'ordera_locate_template', $path, $name );
 
@@ -319,10 +322,10 @@ function ordera_locate_template( $name ) {
 }
 
 /**
- * Render a template.
+ * Get template.
  *
- * @param string $name Template path relative to the templates directory.
- * @param array  $args Variables made available to the template as `$args`.
+ * @param string $name Name.
+ * @param array  $args Args.
  * @return void
  */
 function ordera_get_template( $name, $args = array() ) {
@@ -336,10 +339,10 @@ function ordera_get_template( $name, $args = array() ) {
 }
 
 /**
- * Render a template and return the markup.
+ * Get template HTML.
  *
- * @param string $name Template path relative to the templates directory.
- * @param array  $args Variables made available to the template as `$args`.
+ * @param string $name Name.
+ * @param array  $args Args.
  * @return string
  */
 function ordera_get_template_html( $name, $args = array() ) {
@@ -350,10 +353,10 @@ function ordera_get_template_html( $name, $args = array() ) {
 }
 
 /**
- * Format an amount as plain text, for WhatsApp messages and CSV.
+ * Format price text.
  *
  * @param float  $amount   Amount.
- * @param string $currency Currency code.
+ * @param string $currency Currency.
  * @return string
  */
 function ordera_format_price_text( $amount, $currency = '' ) {
@@ -363,13 +366,14 @@ function ordera_format_price_text( $amount, $currency = '' ) {
 }
 
 /**
- * Plain-text list of submission items.
+ * Format items text.
  *
- * @param array  $items    Item snapshots.
- * @param string $currency Currency code.
+ * @param array  $items       Items.
+ * @param string $currency    Currency.
+ * @param bool   $with_prices With prices.
  * @return string
  */
-function ordera_format_items_text( $items, $currency = '' ) {
+function ordera_format_items_text( $items, $currency = '', $with_prices = true ) {
 	$lines = array();
 
 	foreach ( (array) $items as $item ) {
@@ -385,22 +389,23 @@ function ordera_format_items_text( $items, $currency = '' ) {
 			$name .= ' (' . implode( ', ', $parts ) . ')';
 		}
 
-		$lines[] = sprintf(
-			'- %1$s x %2$d = %3$s',
-			$name,
-			isset( $item['qty'] ) ? (int) $item['qty'] : 1,
-			ordera_format_price_text( isset( $item['subtotal'] ) ? $item['subtotal'] : 0, $currency )
-		);
+		$line = sprintf( '- %1$s x %2$s', $name, isset( $item['qty'] ) ? $item['qty'] + 0 : 1 );
+
+		if ( $with_prices ) {
+			$line .= ' = ' . ordera_format_price_text( isset( $item['subtotal'] ) ? $item['subtotal'] : 0, $currency );
+		}
+
+		$lines[] = $line;
 	}
 
 	return implode( "\n", $lines );
 }
 
 /**
- * Replace `{placeholder}` tokens with submission data.
+ * Replace placeholders.
  *
- * @param string $text       Text containing placeholders.
- * @param object $submission Submission row.
+ * @param string $text       Text.
+ * @param object $submission Submission.
  * @return string
  */
 function ordera_replace_placeholders( $text, $submission ) {
@@ -411,9 +416,13 @@ function ordera_replace_placeholders( $text, $submission ) {
 		'{name}'          => (string) $submission->name,
 		'{phone}'         => (string) $submission->phone,
 		'{email}'         => $submission->email ? (string) $submission->email : '-',
+		'{company}'       => ! empty( $submission->company ) ? (string) $submission->company : '-',
 		'{address}'       => $submission->address ? (string) $submission->address : '-',
 		'{note}'          => $submission->note ? (string) $submission->note : '-',
 		'{items}'         => ordera_format_items_text( $submission->items, $submission->currency ),
+		'{items_plain}'   => ordera_format_items_text( $submission->items, $submission->currency, false ),
+		'{item_count}'    => (string) count( (array) $submission->items ),
+		'{total_qty}'     => (string) ( array_sum( wp_list_pluck( (array) $submission->items, 'qty' ) ) + 0 ),
 		'{total}'         => ordera_format_price_text( $submission->total, $submission->currency ),
 	);
 
@@ -421,9 +430,9 @@ function ordera_replace_placeholders( $text, $submission ) {
 }
 
 /**
- * Format a GMT MySQL datetime in the site timezone.
+ * Format datetime.
  *
- * @param string $gmt_datetime Datetime in GMT.
+ * @param string $gmt_datetime GMT datetime.
  * @return string
  */
 function ordera_format_datetime( $gmt_datetime ) {
@@ -437,7 +446,7 @@ function ordera_format_datetime( $gmt_datetime ) {
 }
 
 /**
- * Access key that lets a visitor view their own thank-you page.
+ * Get submission key.
  *
  * @param int $submission_id Submission ID.
  * @return string
@@ -447,9 +456,9 @@ function ordera_get_submission_key( $submission_id ) {
 }
 
 /**
- * URL of the submissions admin screen.
+ * Admin URL.
  *
- * @param array $args Extra query arguments.
+ * @param array $args Args.
  * @return string
  */
 function ordera_admin_url( $args = array() ) {

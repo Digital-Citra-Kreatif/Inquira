@@ -15,6 +15,7 @@ Plugin WooCommerce untuk order cepat via **WhatsApp** dan **Form Email**, dengan
 | `ordera/` | Source plugin. Folder inilah yang di-zip dan diinstall ke `wp-content/plugins/`. |
 | `PLAN.md` | Rencana pengembangan: scope, fitur, schema database, tahapan, checklist QA. |
 | `AGENT.md` | Aturan kerja untuk AI coding agent yang mengerjakan plugin ini. |
+| `tests/` | Unit test mandiri, tidak ikut di zip plugin. |
 
 Folder `woocommerce.11.3.1/` (source WooCommerce untuk referensi API dan hook) sengaja tidak masuk repo, lihat `.gitignore`.
 
@@ -29,6 +30,8 @@ Folder `woocommerce.11.3.1/` (source WooCommerce untuk referensi API dan hook) s
 
 - Channel WhatsApp dan Email, bisa dinyalakan terpisah
 - Tombol di single product, cart, checkout, mini cart, dan shortcode `[ordera_button channel="whatsapp|email" product_id=""]`
+- Form inline lewat shortcode `[ordera_form]`, misalnya untuk halaman keranjang penawaran
+- Field form bisa diatur: nama, WhatsApp, email, perusahaan/instansi, alamat, catatan (tampil, wajib, label, placeholder)
 - Submission selalu disimpan ke database **sebelum** redirect ke WhatsApp atau kirim email
 - Opsional membuat order WooCommerce dengan status custom `wc-ordera-pending`
 - Mode checkout `alternative` (berdampingan) atau `replace` (menggantikan checkout bawaan)
@@ -55,10 +58,36 @@ ordera/
 │   ├── Frontend/         Buttons, Modal, Shortcode, ThankYou
 │   ├── Admin/            Menu, SubmissionsTable, SubmissionDetail, Stats, Export
 │   └── Privacy.php
-├── templates/            button, modal-form, thank-you, emails/
+├── templates/            button, modal-form, inline-form, form-fields, thank-you, emails/
 ├── assets/               css + js (vanilla, tanpa jQuery)
 └── languages/ordera.pot
 ```
+
+## Shortcode
+
+| Shortcode | Fungsi |
+|---|---|
+| `[ordera_button channel="whatsapp" product_id="123"]` | Tombol order. Tanpa `product_id`, yang dikirim adalah isi cart. |
+| `[ordera_form title="" description="" channel="" buttons="yes"]` | Form langsung di halaman, mengirim isi cart. Tidak tampil kalau cart kosong. |
+
+Dengan `buttons="no"`, tombol submit di dalam form disembunyikan dan setiap `[ordera_button]` tanpa `product_id` di halaman yang sama akan mengirim form tersebut. Ini berguna kalau tombol kirim diletakkan di kolom lain, misalnya di bawah ringkasan keranjang.
+
+## Placeholder pesan
+
+`{site_name} {submission_id} {order_id} {name} {phone} {email} {company} {address} {note} {items} {items_plain} {item_count} {total_qty} {total}`
+
+Untuk permintaan penawaran tanpa harga, pakai `{items_plain}` (daftar produk tanpa harga), `{item_count}` (jumlah baris/varian) dan `{total_qty}` (total pcs).
+
+## Testing
+
+```
+php tests/run.php
+php tests/bootstrap-check.php none
+php tests/bootstrap-check.php old
+php tests/bootstrap-check.php ok
+```
+
+Test memakai stub WordPress/WooCommerce dan SQLite in-memory, jadi tidak butuh instalasi WordPress.
 
 ## Hook untuk developer
 
@@ -87,10 +116,15 @@ Warna dan radius diatur lewat CSS custom properties, misalnya di CSS tema:
 
 ```css
 .ordera-buttons,
-.ordera-modal {
+.ordera-modal,
+.ordera-inline {
 	--ordera-primary: #0b5fff;
 	--ordera-whatsapp: #0e7a5f;
 	--ordera-radius: 12px;
+	--ordera-button-radius: 999px;
+	--ordera-input-radius: 999px;
+	--ordera-input-bg: #f4f5f8;
+	--ordera-input-border: transparent;
 }
 ```
 

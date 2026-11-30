@@ -1,6 +1,6 @@
 <?php
 /**
- * Per-IP rate limiting.
+ * Rate limiter.
  *
  * @package Ordera
  */
@@ -10,14 +10,14 @@ namespace Ordera\Submission;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Limits submissions per IP address using transients.
+ * Rate limiter.
  */
 class RateLimiter {
 
 	/**
-	 * Whether the IP has used up its allowance.
+	 * Is limited.
 	 *
-	 * @param string $ip IP address.
+	 * @param string $ip IP.
 	 * @return bool
 	 */
 	public function is_limited( $ip ) {
@@ -31,9 +31,9 @@ class RateLimiter {
 	}
 
 	/**
-	 * Record one submission for the IP.
+	 * Record hit.
 	 *
-	 * @param string $ip IP address.
+	 * @param string $ip IP.
 	 * @return void
 	 */
 	public function hit( $ip ) {
@@ -57,7 +57,7 @@ class RateLimiter {
 	}
 
 	/**
-	 * Maximum submissions per window.
+	 * Get max.
 	 *
 	 * @return int
 	 */
@@ -66,7 +66,7 @@ class RateLimiter {
 	}
 
 	/**
-	 * Window length in seconds.
+	 * Get window.
 	 *
 	 * @return int
 	 */
@@ -75,9 +75,9 @@ class RateLimiter {
 	}
 
 	/**
-	 * Transient key for an IP.
+	 * Get key.
 	 *
-	 * @param string $ip IP address.
+	 * @param string $ip IP.
 	 * @return string
 	 */
 	private function get_key( $ip ) {

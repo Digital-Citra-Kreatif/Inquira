@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Ordera 1.0.0\n"
+"Project-Id-Version: Ordera 1.1.0\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -19,20 +19,20 @@ msgid "ID"
 msgstr ""
 
 #: includes/Admin/Export.php:54
-#: includes/Admin/SubmissionDetail.php:257
+#: includes/Admin/SubmissionDetail.php:263
 #: includes/Admin/SubmissionsTable.php:73
 #: includes/Privacy.php:106
 msgid "Date"
 msgstr ""
 
 #: includes/Admin/Export.php:55
-#: includes/Admin/SubmissionDetail.php:287
+#: includes/Admin/SubmissionDetail.php:293
 #: includes/Admin/SubmissionsTable.php:79
 msgid "Status"
 msgstr ""
 
 #: includes/Admin/Export.php:56
-#: includes/Admin/SubmissionDetail.php:261
+#: includes/Admin/SubmissionDetail.php:267
 #: includes/Admin/SubmissionsTable.php:77
 #: includes/Privacy.php:110
 msgid "Channel"
@@ -43,14 +43,14 @@ msgstr ""
 #: includes/Admin/SubmissionsTable.php:74
 #: includes/Privacy.php:114
 #: includes/Settings.php:266
-#: templates/emails/admin-submission.php:20
+#: templates/emails/admin-submission.php:14
 msgid "Name"
 msgstr ""
 
 #: includes/Admin/Export.php:58
 #: includes/Privacy.php:118
 #: includes/Settings.php:267
-#: templates/emails/admin-submission.php:21
+#: templates/emails/admin-submission.php:15
 msgid "Phone"
 msgstr ""
 
@@ -58,68 +58,77 @@ msgstr ""
 #: includes/Admin/SubmissionDetail.php:153
 #: includes/Admin/SubmissionsTable.php:76
 #: includes/Helpers.php:44
-#: includes/Helpers.php:173
+#: includes/Helpers.php:176
 #: includes/Privacy.php:122
 #: includes/Settings.php:36
 #: includes/Settings.php:203
 #: includes/Settings.php:268
-#: templates/emails/admin-submission.php:22
+#: templates/emails/admin-submission.php:16
 msgid "Email"
 msgstr ""
 
 #: includes/Admin/Export.php:60
-#: includes/Admin/SubmissionDetail.php:163
+#: includes/Admin/SubmissionDetail.php:164
 #: includes/Helpers.php:47
 #: includes/Privacy.php:126
 #: includes/Settings.php:269
-#: templates/emails/admin-submission.php:23
-msgid "Address"
+#: templates/emails/admin-submission.php:17
+msgid "Company"
 msgstr ""
 
 #: includes/Admin/Export.php:61
-#: includes/Admin/SubmissionDetail.php:167
+#: includes/Admin/SubmissionDetail.php:169
 #: includes/Helpers.php:50
 #: includes/Privacy.php:130
 #: includes/Settings.php:270
-#: templates/emails/admin-submission.php:24
-msgid "Note"
+#: templates/emails/admin-submission.php:18
+msgid "Address"
 msgstr ""
 
 #: includes/Admin/Export.php:62
-#: includes/Admin/SubmissionDetail.php:175
+#: includes/Admin/SubmissionDetail.php:173
+#: includes/Helpers.php:53
 #: includes/Privacy.php:134
-msgid "Items"
+#: includes/Settings.php:271
+#: templates/emails/admin-submission.php:19
+msgid "Note"
 msgstr ""
 
 #: includes/Admin/Export.php:63
-#: includes/Admin/SubmissionDetail.php:211
-#: includes/Admin/SubmissionsTable.php:78
+#: includes/Admin/SubmissionDetail.php:181
 #: includes/Privacy.php:138
-#: templates/emails/admin-submission.php:78
-#: templates/emails/customer-confirmation.php:60
-#: templates/thank-you.php:44
-msgid "Total"
+msgid "Items"
 msgstr ""
 
 #: includes/Admin/Export.php:64
-msgid "Currency"
+#: includes/Admin/SubmissionDetail.php:217
+#: includes/Admin/SubmissionsTable.php:78
+#: includes/Privacy.php:142
+#: templates/emails/admin-submission.php:73
+#: templates/emails/customer-confirmation.php:54
+#: templates/thank-you.php:38
+msgid "Total"
 msgstr ""
 
 #: includes/Admin/Export.php:65
-msgid "Order ID"
+msgid "Currency"
 msgstr ""
 
 #: includes/Admin/Export.php:66
-msgid "WhatsApp target"
+msgid "Order ID"
 msgstr ""
 
 #: includes/Admin/Export.php:67
+msgid "WhatsApp target"
+msgstr ""
+
+#: includes/Admin/Export.php:68
 msgid "Source URL"
 msgstr ""
 
-#: includes/Admin/Export.php:71
-#: includes/Admin/SubmissionDetail.php:239
-#: includes/Privacy.php:142
+#: includes/Admin/Export.php:72
+#: includes/Admin/SubmissionDetail.php:245
+#: includes/Privacy.php:146
 msgid "IP address"
 msgstr ""
 
@@ -206,89 +215,89 @@ msgstr ""
 
 #: includes/Admin/SubmissionDetail.php:143
 #: includes/Admin/SubmissionsTable.php:75
-#: includes/Helpers.php:172
+#: includes/Helpers.php:175
 #: includes/Settings.php:35
 #: includes/Settings.php:141
 msgid "WhatsApp"
 msgstr ""
 
-#: includes/Admin/SubmissionDetail.php:179
-#: templates/emails/admin-submission.php:54
-#: templates/emails/customer-confirmation.php:39
+#: includes/Admin/SubmissionDetail.php:185
+#: templates/emails/admin-submission.php:49
+#: templates/emails/customer-confirmation.php:33
 msgid "Product"
 msgstr ""
 
-#: includes/Admin/SubmissionDetail.php:180
+#: includes/Admin/SubmissionDetail.php:186
 msgid "SKU"
 msgstr ""
 
-#: includes/Admin/SubmissionDetail.php:181
+#: includes/Admin/SubmissionDetail.php:187
 msgid "Price"
 msgstr ""
 
-#: includes/Admin/SubmissionDetail.php:182
-#: templates/emails/admin-submission.php:55
-#: templates/emails/customer-confirmation.php:40
+#: includes/Admin/SubmissionDetail.php:188
+#: templates/emails/admin-submission.php:50
+#: templates/emails/customer-confirmation.php:34
 msgid "Quantity"
 msgstr ""
 
-#: includes/Admin/SubmissionDetail.php:183
-#: templates/emails/admin-submission.php:56
-#: templates/emails/customer-confirmation.php:41
+#: includes/Admin/SubmissionDetail.php:189
+#: templates/emails/admin-submission.php:51
+#: templates/emails/customer-confirmation.php:35
 msgid "Subtotal"
 msgstr ""
 
-#: includes/Admin/SubmissionDetail.php:219
+#: includes/Admin/SubmissionDetail.php:225
 msgid "Source"
 msgstr ""
 
-#: includes/Admin/SubmissionDetail.php:223
+#: includes/Admin/SubmissionDetail.php:229
 msgid "Page"
 msgstr ""
 
-#: includes/Admin/SubmissionDetail.php:243
-#: includes/Privacy.php:146
+#: includes/Admin/SubmissionDetail.php:249
+#: includes/Privacy.php:150
 msgid "User agent"
 msgstr ""
 
-#: includes/Admin/SubmissionDetail.php:253
+#: includes/Admin/SubmissionDetail.php:259
 msgid "Summary"
 msgstr ""
 
-#: includes/Admin/SubmissionDetail.php:266
+#: includes/Admin/SubmissionDetail.php:272
 msgid "Sent to"
 msgstr ""
 
-#: includes/Admin/SubmissionDetail.php:271
+#: includes/Admin/SubmissionDetail.php:277
 #: includes/Admin/SubmissionsTable.php:80
 msgid "Order"
 msgstr ""
 
-#: includes/Admin/SubmissionDetail.php:293
+#: includes/Admin/SubmissionDetail.php:299
 msgid "Update"
 msgstr ""
 
-#: includes/Admin/SubmissionDetail.php:297
+#: includes/Admin/SubmissionDetail.php:303
 msgid "Delete submission"
 msgstr ""
 
-#: includes/Admin/SubmissionDetail.php:302
+#: includes/Admin/SubmissionDetail.php:308
 msgid "Notes and history"
 msgstr ""
 
-#: includes/Admin/SubmissionDetail.php:307
+#: includes/Admin/SubmissionDetail.php:313
 msgid "Internal note"
 msgstr ""
 
-#: includes/Admin/SubmissionDetail.php:309
+#: includes/Admin/SubmissionDetail.php:315
 msgid "Add note"
 msgstr ""
 
-#: includes/Admin/SubmissionDetail.php:313
+#: includes/Admin/SubmissionDetail.php:319
 msgid "No notes yet."
 msgstr ""
 
-#: includes/Admin/SubmissionDetail.php:323
+#: includes/Admin/SubmissionDetail.php:329
 msgid "System"
 msgstr ""
 
@@ -388,7 +397,7 @@ msgid "Continue to WhatsApp"
 msgstr ""
 
 #: includes/Frontend/Modal.php:91
-#: templates/modal-form.php:78
+#: templates/modal-form.php:25
 msgid "Send order"
 msgstr ""
 
@@ -428,19 +437,19 @@ msgstr ""
 msgid "WhatsApp number"
 msgstr ""
 
-#: includes/Helpers.php:145
+#: includes/Helpers.php:148
 msgid "New"
 msgstr ""
 
-#: includes/Helpers.php:146
+#: includes/Helpers.php:149
 msgid "Contacted"
 msgstr ""
 
-#: includes/Helpers.php:147
+#: includes/Helpers.php:150
 msgid "Converted"
 msgstr ""
 
-#: includes/Helpers.php:148
+#: includes/Helpers.php:151
 msgid "Cancelled"
 msgstr ""
 
@@ -472,7 +481,7 @@ msgid "Form"
 msgstr ""
 
 #: includes/Settings.php:38
-#: includes/Settings.php:325
+#: includes/Settings.php:333
 msgid "Anti-spam"
 msgstr ""
 
@@ -595,11 +604,11 @@ msgid "Message template"
 msgstr ""
 
 #: includes/Settings.php:180
-msgid "Placeholders: {site_name} {submission_id} {order_id} {name} {phone} {email} {address} {note} {items} {total}"
+msgid "Placeholders: {site_name} {submission_id} {order_id} {name} {phone} {email} {company} {address} {note} {items} {items_plain} {item_count} {total_qty} {total}. Use {items_plain} for a product list without prices."
 msgstr ""
 
 #: includes/Settings.php:205
-msgid "Subject placeholders: {site_name} {submission_id} {order_id} {name} {phone} {email} {total}"
+msgid "Subject placeholders: {site_name} {submission_id} {order_id} {name} {phone} {email} {company} {total}"
 msgstr ""
 
 #: includes/Settings.php:210
@@ -630,55 +639,59 @@ msgstr ""
 msgid "Send a confirmation email to the customer"
 msgstr ""
 
-#: includes/Settings.php:275
+#: includes/Settings.php:276
 msgid "Form fields"
 msgstr ""
 
-#: includes/Settings.php:277
-msgid "Name and phone are always required for WhatsApp. Email is always required for the email channel."
+#: includes/Settings.php:278
+msgid "Name and phone are always required for WhatsApp. Email is always required for the email channel. Use the [ordera_form] shortcode to show the form directly on a page."
 msgstr ""
 
-#: includes/Settings.php:285
+#: includes/Settings.php:286
 msgid "Show this field"
 msgstr ""
 
-#: includes/Settings.php:292
+#: includes/Settings.php:293
 msgid "Required"
 msgstr ""
 
-#: includes/Settings.php:300
+#: includes/Settings.php:301
 msgid "%s label"
 msgstr ""
 
-#: includes/Settings.php:327
+#: includes/Settings.php:308
+msgid "%s placeholder"
+msgstr ""
+
+#: includes/Settings.php:335
 msgid "The honeypot field is always active."
 msgstr ""
 
-#: includes/Settings.php:331
+#: includes/Settings.php:339
 msgid "Rate limit: submissions"
 msgstr ""
 
-#: includes/Settings.php:332
+#: includes/Settings.php:340
 msgid "Maximum submissions per IP address within the time window."
 msgstr ""
 
-#: includes/Settings.php:343
+#: includes/Settings.php:351
 msgid "Rate limit: window (minutes)"
 msgstr ""
 
-#: includes/Settings.php:353
+#: includes/Settings.php:361
 msgid "Cloudflare Turnstile"
 msgstr ""
 
-#: includes/Settings.php:354
+#: includes/Settings.php:362
 msgid "Protect the form with Cloudflare Turnstile"
 msgstr ""
 
-#: includes/Settings.php:360
+#: includes/Settings.php:368
 msgid "Turnstile site key"
 msgstr ""
 
-#: includes/Settings.php:367
+#: includes/Settings.php:375
 msgid "Turnstile secret key"
 msgstr ""
 
@@ -710,19 +723,19 @@ msgstr ""
 msgid "Order could not be created: %s"
 msgstr ""
 
-#: includes/Submission/Repository.php:115
+#: includes/Submission/Repository.php:116
 msgid "Status changed from %1$s to %2$s."
 msgstr ""
 
-#: includes/Submission/Validator.php:53
+#: includes/Submission/Validator.php:54
 msgid "%s is required."
 msgstr ""
 
-#: includes/Submission/Validator.php:62
+#: includes/Submission/Validator.php:63
 msgid "Please enter a valid phone number."
 msgstr ""
 
-#: includes/Submission/Validator.php:67
+#: includes/Submission/Validator.php:68
 msgid "Please enter a valid email address."
 msgstr ""
 
@@ -747,11 +760,11 @@ msgstr ""
 msgid "There is not enough stock for \"%s\"."
 msgstr ""
 
-#: includes/Woo/OrderBridge.php:77
+#: includes/Woo/OrderBridge.php:81
 msgid "Created from Ordera submission #%d."
 msgstr ""
 
-#: includes/Woo/OrderBridge.php:128
+#: includes/Woo/OrderBridge.php:132
 msgid "Ordera submission #%d marked as converted."
 msgstr ""
 
@@ -760,7 +773,7 @@ msgid "Channel:"
 msgstr ""
 
 #: includes/Woo/OrderMetabox.php:73
-#: templates/emails/admin-submission.php:88
+#: templates/emails/admin-submission.php:83
 msgid "View submission #%d"
 msgstr ""
 
@@ -776,35 +789,39 @@ msgid_plural "Awaiting confirmation <span class=\"count\">(%s)</span>"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/emails/admin-submission.php:31
+#: templates/emails/admin-submission.php:26
 msgid "%1$s sent a new order request via %2$s."
 msgstr ""
 
-#: templates/emails/customer-confirmation.php:23
+#: templates/emails/customer-confirmation.php:17
 msgid "Hi %s,"
 msgstr ""
 
-#: templates/emails/customer-confirmation.php:30
+#: templates/emails/customer-confirmation.php:24
 msgid "We have received your order request. Your reference number is %s. We will contact you shortly to confirm it."
 msgstr ""
 
-#: templates/modal-form.php:23
-msgid "Complete your order"
+#: templates/form-fields.php:27
+msgid "(optional)"
 msgstr ""
 
-#: templates/modal-form.php:24
-msgid "Close"
-msgstr ""
-
-#: templates/modal-form.php:67
+#: templates/form-fields.php:55
 msgid "Website"
 msgstr ""
 
-#: templates/thank-you.php:20
+#: templates/modal-form.php:15
+msgid "Complete your order"
+msgstr ""
+
+#: templates/modal-form.php:16
+msgid "Close"
+msgstr ""
+
+#: templates/thank-you.php:14
 msgid "Thank you, your request has been received."
 msgstr ""
 
-#: templates/thank-you.php:25
+#: templates/thank-you.php:19
 msgid "Your reference number is %s. We will contact you shortly to confirm your order."
 msgstr ""
 

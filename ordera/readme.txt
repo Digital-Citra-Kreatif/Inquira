@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 6.8
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,12 +31,25 @@ Ordera adds "Order via WhatsApp" and "Order via Email" buttons to WooCommerce. E
 3. Activate Ordera.
 4. Go to WooCommerce → Settings → Ordera, enable a channel and fill in its settings.
 
-== Shortcode ==
+== Shortcodes ==
 
 `[ordera_button channel="whatsapp" product_id="123"]`
 
 * `channel`: `whatsapp` or `email`. Leave empty to show every enabled channel.
 * `product_id`: a product to order directly. Leave empty to submit the current cart.
+
+`[ordera_form title="" description="" channel="" buttons="yes"]`
+
+Shows the form directly on a page (for example a quotation cart page) instead of in a popup. It submits the current cart and renders nothing while the cart is empty.
+
+* `buttons="no"` hides the submit buttons inside the form. Any `[ordera_button]` without a `product_id` on the same page then submits this form.
+* `channel` limits the form to one channel.
+
+== Message placeholders ==
+
+`{site_name} {submission_id} {order_id} {name} {phone} {email} {company} {address} {note} {items} {items_plain} {item_count} {total_qty} {total}`
+
+`{items_plain}` lists the products without prices, `{item_count}` is the number of lines and `{total_qty}` the total quantity. Use them for quotation requests where prices are not shown.
 
 == Template overrides ==
 
@@ -44,11 +57,13 @@ Copy a file from `ordera/templates/` to `yourtheme/ordera/` and edit it there:
 
 * `button.php`
 * `modal-form.php`
+* `inline-form.php`
+* `form-fields.php`
 * `thank-you.php`
 * `emails/admin-submission.php`
 * `emails/customer-confirmation.php`
 
-Colors and radius can be changed with CSS custom properties such as `--ordera-primary`, `--ordera-whatsapp` and `--ordera-radius`.
+Colors and radius can be changed with CSS custom properties such as `--ordera-primary`, `--ordera-whatsapp`, `--ordera-radius`, `--ordera-button-radius`, `--ordera-input-radius`, `--ordera-input-bg` and `--ordera-input-border`.
 
 == Hooks ==
 
@@ -72,6 +87,11 @@ Filters:
 * `ordera_locate_template` ( $path, $name )
 
 == Changelog ==
+
+= 1.1.0 =
+* Added the `[ordera_form]` shortcode for an inline form.
+* Added an optional company field and a placeholder setting per field.
+* Added the `{company}`, `{items_plain}`, `{item_count}` and `{total_qty}` placeholders.
 
 = 1.0.0 =
 * Initial release.

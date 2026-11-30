@@ -1,6 +1,6 @@
 <?php
 /**
- * Privacy tools integration.
+ * Privacy file.
  *
  * @package Ordera
  */
@@ -12,7 +12,7 @@ use Ordera\Submission\Repository;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Registers the personal data exporter and eraser for submissions.
+ * Privacy class.
  */
 class Privacy {
 
@@ -30,7 +30,7 @@ class Privacy {
 	}
 
 	/**
-	 * Register the exporter.
+	 * Register exporter.
 	 *
 	 * @param array $exporters Exporters.
 	 * @return array
@@ -45,7 +45,7 @@ class Privacy {
 	}
 
 	/**
-	 * Register the eraser.
+	 * Register eraser.
 	 *
 	 * @param array $erasers Erasers.
 	 * @return array
@@ -60,7 +60,7 @@ class Privacy {
 	}
 
 	/**
-	 * Suggest privacy policy text.
+	 * Add policy content.
 	 *
 	 * @return void
 	 */
@@ -78,10 +78,10 @@ class Privacy {
 	}
 
 	/**
-	 * Export submissions for an email address.
+	 * Export personal data.
 	 *
-	 * @param string $email Email address.
-	 * @param int    $page  Page number.
+	 * @param string $email Email.
+	 * @param int    $page  Page.
 	 * @return array
 	 */
 	public function export( $email, $page = 1 ) {
@@ -123,6 +123,10 @@ class Privacy {
 						'value' => $item->email,
 					),
 					array(
+						'name'  => __( 'Company', 'ordera' ),
+						'value' => isset( $item->company ) ? (string) $item->company : '',
+					),
+					array(
 						'name'  => __( 'Address', 'ordera' ),
 						'value' => (string) $item->address,
 					),
@@ -157,10 +161,10 @@ class Privacy {
 	}
 
 	/**
-	 * Erase submissions for an email address.
+	 * Erase personal data.
 	 *
-	 * @param string $email Email address.
-	 * @param int    $page  Page number, unused because every pass deletes the first page.
+	 * @param string $email Email.
+	 * @param int    $page  Page.
 	 * @return array
 	 */
 	public function erase( $email, $page = 1 ) {

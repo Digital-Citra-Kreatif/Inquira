@@ -2,8 +2,6 @@
 /**
  * Uninstall routine.
  *
- * Data is only removed when "Delete data on uninstall" is switched on.
- *
  * @package Ordera
  */
 

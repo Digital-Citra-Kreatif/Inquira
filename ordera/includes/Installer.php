@@ -1,6 +1,6 @@
 <?php
 /**
- * Database installer.
+ * Installer file.
  *
  * @package Ordera
  */
@@ -10,12 +10,12 @@ namespace Ordera;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Creates and upgrades the custom tables.
+ * Installer class.
  */
 class Installer {
 
 	/**
-	 * Activation callback.
+	 * Activate plugin.
 	 *
 	 * @return void
 	 */
@@ -25,7 +25,7 @@ class Installer {
 	}
 
 	/**
-	 * Run the schema upgrade when the stored version is outdated.
+	 * Maybe upgrade.
 	 *
 	 * @return void
 	 */
@@ -39,7 +39,7 @@ class Installer {
 	}
 
 	/**
-	 * Create or update the tables through dbDelta.
+	 * Create tables.
 	 *
 	 * @return void
 	 */
@@ -61,6 +61,7 @@ class Installer {
   name VARCHAR(190) NOT NULL DEFAULT '',
   phone VARCHAR(30) NOT NULL DEFAULT '',
   email VARCHAR(190) NULL,
+  company VARCHAR(190) NULL,
   address TEXT NULL,
   note TEXT NULL,
   items LONGTEXT NOT NULL,

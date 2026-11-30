@@ -10,14 +10,12 @@ namespace Ordera\Woo;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Hides the regular checkout when the mode is `replace`.
+ * Checkout mode.
  */
 class CheckoutMode {
 
 	/**
-	 * Whether Ordera replaces the regular checkout.
-	 *
-	 * Never true without an enabled channel, so the store always keeps a way to order.
+	 * Is replace.
 	 *
 	 * @return bool
 	 */
@@ -37,7 +35,7 @@ class CheckoutMode {
 	}
 
 	/**
-	 * Remove the classic "Proceed to checkout" buttons.
+	 * Remove checkout buttons.
 	 *
 	 * @return void
 	 */
@@ -52,9 +50,9 @@ class CheckoutMode {
 	}
 
 	/**
-	 * Flag the page so the stylesheet can hide block-based checkout buttons.
+	 * Add body class.
 	 *
-	 * @param string[] $classes Body classes.
+	 * @param string[] $classes Classes.
 	 * @return string[]
 	 */
 	public function add_body_class( $classes ) {
@@ -66,7 +64,7 @@ class CheckoutMode {
 	}
 
 	/**
-	 * Send visitors from the checkout page back to the cart.
+	 * Redirect checkout.
 	 *
 	 * @return void
 	 */

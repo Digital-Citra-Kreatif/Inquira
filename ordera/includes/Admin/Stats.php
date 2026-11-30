@@ -1,6 +1,6 @@
 <?php
 /**
- * Submission statistics.
+ * Stats file.
  *
  * @package Ordera
  */
@@ -10,12 +10,12 @@ namespace Ordera\Admin;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Summary numbers shown above the submissions list.
+ * Stats class.
  */
 class Stats {
 
 	/**
-	 * Collect the summary.
+	 * Get summary.
 	 *
 	 * @return array
 	 */
@@ -67,7 +67,7 @@ class Stats {
 	}
 
 	/**
-	 * Print the summary cards.
+	 * Render output.
 	 *
 	 * @return void
 	 */

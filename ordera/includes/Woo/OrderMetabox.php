@@ -1,6 +1,6 @@
 <?php
 /**
- * Order edit metabox.
+ * Order metabox.
  *
  * @package Ordera
  */
@@ -10,7 +10,7 @@ namespace Ordera\Woo;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Shows the Ordera channel and submission link on the order edit screen.
+ * Order metabox.
  */
 class OrderMetabox {
 
@@ -24,10 +24,10 @@ class OrderMetabox {
 	}
 
 	/**
-	 * Add the metabox on orders created by Ordera, for both HPOS and legacy screens.
+	 * Add meta box.
 	 *
-	 * @param string             $screen_id     Screen ID or post type.
-	 * @param \WP_Post|\WC_Order $post_or_order Post or order object.
+	 * @param string             $screen_id     Screen ID.
+	 * @param \WP_Post|\WC_Order $post_or_order Post or order.
 	 * @return void
 	 */
 	public function add_meta_box( $screen_id, $post_or_order ) {
@@ -43,9 +43,9 @@ class OrderMetabox {
 	}
 
 	/**
-	 * Render the metabox.
+	 * Render output.
 	 *
-	 * @param \WP_Post|\WC_Order $post_or_order Post or order object.
+	 * @param \WP_Post|\WC_Order $post_or_order Post or order.
 	 * @return void
 	 */
 	public function render( $post_or_order ) {
@@ -75,9 +75,9 @@ class OrderMetabox {
 	}
 
 	/**
-	 * Resolve the order from the metabox argument.
+	 * Get order.
 	 *
-	 * @param mixed $post_or_order Post or order object.
+	 * @param mixed $post_or_order Post or order.
 	 * @return \WC_Order|null
 	 */
 	private function get_order( $post_or_order ) {

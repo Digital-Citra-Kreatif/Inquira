@@ -1,6 +1,6 @@
 <?php
 /**
- * Custom order status.
+ * Order status.
  *
  * @package Ordera
  */
@@ -10,7 +10,7 @@ namespace Ordera\Woo;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Registers the `wc-ordera-pending` order status.
+ * Order status.
  */
 class OrderStatus {
 
@@ -28,9 +28,9 @@ class OrderStatus {
 	}
 
 	/**
-	 * Register the post status used by legacy order storage.
+	 * Register post status.
 	 *
-	 * @param array $statuses Post statuses.
+	 * @param array $statuses Statuses.
 	 * @return array
 	 */
 	public function register_post_status( $statuses ) {
@@ -48,9 +48,9 @@ class OrderStatus {
 	}
 
 	/**
-	 * Add the status to the WooCommerce status list, right after "Pending payment".
+	 * Add order status.
 	 *
-	 * @param array $statuses Order statuses.
+	 * @param array $statuses Statuses.
 	 * @return array
 	 */
 	public function add_order_status( $statuses ) {
@@ -71,9 +71,9 @@ class OrderStatus {
 	}
 
 	/**
-	 * Let admins edit orders that are awaiting confirmation.
+	 * Make editable.
 	 *
-	 * @param bool      $editable Whether the order is editable.
+	 * @param bool      $editable Editable.
 	 * @param \WC_Order $order    Order.
 	 * @return bool
 	 */

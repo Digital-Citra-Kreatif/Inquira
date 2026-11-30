@@ -1,6 +1,6 @@
 <?php
 /**
- * Submission storage.
+ * Repository file.
  *
  * @package Ordera
  */
@@ -10,15 +10,15 @@ namespace Ordera\Submission;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Reads and writes the submissions and notes tables.
+ * Repository class.
  */
 class Repository {
 
 	/**
-	 * Insert a submission.
+	 * Insert submission.
 	 *
-	 * @param array $data Submission data.
-	 * @return int Submission ID, or 0 on failure.
+	 * @param array $data Data.
+	 * @return int
 	 */
 	public function insert( array $data ) {
 		global $wpdb;
@@ -32,6 +32,7 @@ class Repository {
 			'name'       => (string) $data['name'],
 			'phone'      => (string) $data['phone'],
 			'email'      => '' !== (string) $data['email'] ? (string) $data['email'] : null,
+			'company'    => isset( $data['company'] ) && '' !== (string) $data['company'] ? (string) $data['company'] : null,
 			'address'    => '' !== (string) $data['address'] ? (string) $data['address'] : null,
 			'note'       => '' !== (string) $data['note'] ? (string) $data['note'] : null,
 			'items'      => wp_json_encode( $data['items'] ),
@@ -52,9 +53,9 @@ class Repository {
 	}
 
 	/**
-	 * Get a submission.
+	 * Get submission.
 	 *
-	 * @param int $id Submission ID.
+	 * @param int $id ID.
 	 * @return object|null
 	 */
 	public function get( $id ) {
@@ -68,10 +69,10 @@ class Repository {
 	}
 
 	/**
-	 * Update raw columns of a submission.
+	 * Update submission.
 	 *
-	 * @param int   $id   Submission ID.
-	 * @param array $data Column => value pairs.
+	 * @param int   $id   ID.
+	 * @param array $data Data.
 	 * @return bool
 	 */
 	public function update( $id, array $data ) {
@@ -90,11 +91,11 @@ class Repository {
 	}
 
 	/**
-	 * Change the status of a submission and log it.
+	 * Update status.
 	 *
-	 * @param int      $id        Submission ID.
-	 * @param string   $status    New status.
-	 * @param int|null $author_id User who made the change.
+	 * @param int      $id        ID.
+	 * @param string   $status    Status.
+	 * @param int|null $author_id Author ID.
 	 * @return bool
 	 */
 	public function update_status( $id, $status, $author_id = null ) {
@@ -121,11 +122,11 @@ class Repository {
 		);
 
 		/**
-		 * Fires after a submission status changes.
+		 * Submission status action.
 		 *
-		 * @param int    $id     Submission ID.
-		 * @param string $old    Previous status.
-		 * @param string $status New status.
+		 * @param int    $id     ID.
+		 * @param string $old    Old.
+		 * @param string $status Status.
 		 */
 		do_action( 'ordera_submission_status_changed', (int) $id, $submission->status, $status );
 
@@ -133,9 +134,9 @@ class Repository {
 	}
 
 	/**
-	 * Delete a submission and its notes.
+	 * Delete submission.
 	 *
-	 * @param int $id Submission ID.
+	 * @param int $id ID.
 	 * @return bool
 	 */
 	public function delete( $id ) {
@@ -149,11 +150,8 @@ class Repository {
 	/**
 	 * Query submissions.
 	 *
-	 * @param array $args Filters: channel, status, date_from, date_to, search, ids, email, orderby, order, per_page, page.
-	 * @return array {
-	 *     @type object[] $items Submissions.
-	 *     @type int      $total Total matching rows.
-	 * }
+	 * @param array $args Args.
+	 * @return array
 	 */
 	public function query( array $args = array() ) {
 		global $wpdb;
@@ -177,7 +175,7 @@ class Repository {
 		$offset   = ( max( 1, (int) $args['page'] ) - 1 ) * $per_page;
 		$table    = ordera_table( 'submissions' );
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $where only holds placeholders, $orderby and $order are whitelisted.
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Whitelisted SQL parts.
 		$total = (int) $wpdb->get_var(
 			$wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE {$where}", array_merge( array( $table ), $params ) )
 		);
@@ -197,13 +195,13 @@ class Repository {
 	}
 
 	/**
-	 * Add a note to a submission.
+	 * Add note.
 	 *
 	 * @param int      $submission_id Submission ID.
-	 * @param string   $content       Note text.
-	 * @param string   $type          One of note, status_change, system.
-	 * @param int|null $author_id     Author user ID.
-	 * @return int Note ID, or 0 on failure.
+	 * @param string   $content       Content.
+	 * @param string   $type          Type.
+	 * @param int|null $author_id     Author ID.
+	 * @return int
 	 */
 	public function add_note( $submission_id, $content, $type = 'note', $author_id = null ) {
 		global $wpdb;
@@ -223,7 +221,7 @@ class Repository {
 	}
 
 	/**
-	 * Notes of a submission, newest first.
+	 * Get notes.
 	 *
 	 * @param int $submission_id Submission ID.
 	 * @return object[]
@@ -241,10 +239,10 @@ class Repository {
 	}
 
 	/**
-	 * Build the WHERE clause for a set of filters.
+	 * Build where.
 	 *
-	 * @param array $args Filters.
-	 * @return array Clause with placeholders, and its parameters.
+	 * @param array $args Args.
+	 * @return array
 	 */
 	public function build_where( array $args ) {
 		global $wpdb;
@@ -287,8 +285,8 @@ class Repository {
 			$search = trim( (string) $args['search'] );
 			$like   = '%' . $wpdb->esc_like( $search ) . '%';
 			$digits = preg_replace( '/\D+/', '', $search );
-			$clause = array( 'name LIKE %s', 'email LIKE %s', 'phone LIKE %s' );
-			$values = array( $like, $like, $like );
+			$clause = array( 'name LIKE %s', 'email LIKE %s', 'phone LIKE %s', 'company LIKE %s' );
+			$values = array( $like, $like, $like, $like );
 
 			if ( '' !== $digits ) {
 				$normalized = ordera_normalize_phone( $digits );
@@ -312,9 +310,9 @@ class Repository {
 	}
 
 	/**
-	 * Decode JSON columns and cast numeric ones.
+	 * Hydrate row.
 	 *
-	 * @param object $row Raw database row.
+	 * @param object $row Row.
 	 * @return object
 	 */
 	public function hydrate( $row ) {
