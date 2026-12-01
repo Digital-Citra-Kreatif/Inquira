@@ -1260,6 +1260,7 @@ test(
 		same( true, $ok['sent'] );
 		same( 'sales@shop.test', $ok['to'] );
 		contains( 'Ordera test email', WC()->mailer()->sent[0]['subject'] );
+		ok( false === strpos( WC()->mailer()->sent[0]['message'], 'View submission' ), 'no submission link in the test email' );
 
 		WC()->mailer()->fail = true;
 		$failed = ( new \Ordera\Channel\Email() )->send_test();

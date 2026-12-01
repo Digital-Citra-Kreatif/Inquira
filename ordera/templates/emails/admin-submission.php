@@ -81,6 +81,7 @@ $ordera_rows       = array(
 	</tfoot>
 </table>
 
+<?php if ( ! empty( $ordera_submission->id ) ) : ?>
 <p>
 	<a href="<?php echo esc_url( ordera_admin_url( array( 'action' => 'view', 'id' => $ordera_submission->id ) ) ); ?>">
 		<?php
@@ -89,3 +90,4 @@ $ordera_rows       = array(
 		?>
 	</a>
 </p>
+<?php endif; ?>
