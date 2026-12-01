@@ -1,4 +1,4 @@
-# Ordera — Development Plan
+# Inquira — Development Plan
 
 Plugin WooCommerce untuk order cepat via **WhatsApp** dan **Form Email**, dengan dashboard submission sendiri di WP Admin. Dipakai lintas project, jadi semua hal yang spesifik ke klien harus bisa diatur lewat settings, tidak di-hardcode.
 
@@ -6,40 +6,40 @@ Plugin WooCommerce untuk order cepat via **WhatsApp** dan **Form Email**, dengan
 
 | Item | Nilai |
 |---|---|
-| Nama | Ordera |
-| Slug / folder | `ordera` |
-| Main file | `ordera.php` |
-| Text domain | `ordera` |
-| Prefix fungsi / option / hook | `ordera_` |
-| Namespace PHP | `Ordera\` |
-| Prefix CSS class | `ordera-` |
-| Tabel DB | `{$wpdb->prefix}ordera_submissions`, `{$wpdb->prefix}ordera_submission_notes` |
-| Status order custom | `wc-ordera-pending` (label: "Menunggu Konfirmasi") |
+| Nama | Inquira |
+| Slug / folder | `inquira` |
+| Main file | `inquira.php` |
+| Text domain | `inquira` |
+| Prefix fungsi / option / hook | `inquira_` |
+| Namespace PHP | `Inquira\` |
+| Prefix CSS class | `inquira-` |
+| Tabel DB | `{$wpdb->prefix}inquira_submissions`, `{$wpdb->prefix}inquira_submission_notes` |
+| Status order custom | `wc-inquira-pending` (label: "Menunggu Konfirmasi") |
 | Minimum | PHP 7.4, WordPress 6.5, WooCommerce 8.0 |
 | Dependency | **WooCommerce wajib aktif** |
 
 ### Requirement WooCommerce
 
-Ordera tidak boleh berjalan tanpa WooCommerce. Pengecekannya dua lapis:
+Inquira tidak boleh berjalan tanpa WooCommerce. Pengecekannya dua lapis:
 
-1. **Header plugin** (WP 6.5+): `Requires Plugins: woocommerce`. WordPress akan menolak aktivasi Ordera kalau WooCommerce belum terinstall dan aktif, dan WooCommerce tidak bisa dinonaktifkan selama Ordera masih aktif.
-2. **Runtime check** di `plugins_loaded`: kalau `class_exists( 'WooCommerce' )` false, atau versi WC di bawah `ORDERA_MIN_WC_VERSION`, maka:
-   - Ordera **tidak memuat** modul apa pun (tanpa hook, tanpa asset, tanpa menu)
-   - Tampilkan admin notice: "Ordera membutuhkan WooCommerce {versi}+ yang aktif."
+1. **Header plugin** (WP 6.5+): `Requires Plugins: woocommerce`. WordPress akan menolak aktivasi Inquira kalau WooCommerce belum terinstall dan aktif, dan WooCommerce tidak bisa dinonaktifkan selama Inquira masih aktif.
+2. **Runtime check** di `plugins_loaded`: kalau `class_exists( 'WooCommerce' )` false, atau versi WC di bawah `INQUIRA_MIN_WC_VERSION`, maka:
+   - Inquira **tidak memuat** modul apa pun (tanpa hook, tanpa asset, tanpa menu)
+   - Tampilkan admin notice: "Inquira membutuhkan WooCommerce {versi}+ yang aktif."
    - Data dan tabel yang sudah ada tidak disentuh
 
-Header lengkap `ordera.php`:
+Header lengkap `inquira.php`:
 
 ```
-Plugin Name:          Ordera
+Plugin Name:          Inquira
 Description:          Order cepat via WhatsApp dan Form Email untuk WooCommerce, dengan dashboard submission.
-Version:              1.2.0
+Version:              1.0.0
 Requires at least:    6.5
 Requires PHP:         7.4
 Requires Plugins:     woocommerce
 WC requires at least: 8.0
 WC tested up to:      10.3
-Text Domain:          ordera
+Text Domain:          inquira
 Domain Path:          /languages
 Author:               PT Digital Citra Kreatif
 License:              GPL-2.0-or-later
@@ -61,9 +61,9 @@ Modal form (nama, WA, email, alamat, catatan)
         ↓
 AJAX submit → validasi + nonce + rate limit
         ↓
-SIMPAN ke ordera_submissions   ← wajib sukses sebelum langkah berikutnya
+SIMPAN ke inquira_submissions   ← wajib sukses sebelum langkah berikutnya
         ↓
-(opsional) buat WC order status wc-ordera-pending → simpan order_id ke submission
+(opsional) buat WC order status wc-inquira-pending → simpan order_id ke submission
         ↓
 ┌───────────────┬──────────────────────────────┐
 │ WhatsApp      │ Email                        │
@@ -78,20 +78,20 @@ Aturan penting: data disimpan **sebelum** redirect ke WhatsApp. Pengiriman pesan
 
 ## 4. Mode Integrasi Checkout
 
-Diatur lewat setting `ordera_checkout_mode`:
+Diatur lewat setting `inquira_checkout_mode`:
 
-- **`alternative`** (default): tombol Ordera tampil di samping checkout biasa. Payment gateway tetap jalan.
-- **`replace`**: checkout default disembunyikan, tombol "Proceed to checkout" diganti tombol Ordera, dan halaman checkout di-redirect ke cart.
+- **`alternative`** (default): tombol Inquira tampil di samping checkout biasa. Payment gateway tetap jalan.
+- **`replace`**: checkout default disembunyikan, tombol "Proceed to checkout" diganti tombol Inquira, dan halaman checkout di-redirect ke cart.
 
 ## 5. Fitur
 
-### 5.1 Settings — `WooCommerce → Settings → Ordera` (WC settings tab)
+### 5.1 Settings — `WooCommerce → Settings → Inquira` (WC settings tab)
 
 **Umum**
 - Mode checkout: `alternative` / `replace`
 - Penempatan tombol (multi): single product, cart, checkout, mini cart
 - Buat WC order: on/off
-- Status awal order: default `wc-ordera-pending`
+- Status awal order: default `wc-inquira-pending`
 - Kosongkan cart setelah submit: on/off
 - Halaman thank-you: pilih page atau pakai default
 
@@ -100,7 +100,7 @@ Diatur lewat setting `ordera_checkout_mode`:
 - Label tombol
 - Nomor tujuan (multi, satu per baris) + mode: `single` / `rotate` (round-robin) / `random`
 - Template pesan dengan placeholder:
-  `{site_name} {submission_id} {order_id} {name} {phone} {email} {company} {address} {note} {items} {items_plain} {item_count} {total_qty} {total}`
+  `{site_name} {submission_id} {order_id} {name} {phone} {email} {company} {address} {note} {items} {items_plain} {item_count} {total_qty} {total} {product_links} {submission_link}`
 - `{items_plain}` = daftar produk tanpa harga, `{item_count}` = jumlah baris, `{total_qty}` = total kuantitas (untuk permintaan penawaran tanpa harga)
 
 **Email**
@@ -119,19 +119,21 @@ Diatur lewat setting `ordera_checkout_mode`:
 **Anti-spam**
 - Honeypot: selalu aktif
 - Rate limit: maks N submission per IP per X menit (default 5 / 10 menit)
+- Sumber IP visitor: default `REMOTE_ADDR`; header proxy (Cloudflare `CF-Connecting-IP`, `X-Real-IP`, `X-Forwarded-For` entri terakhir) hanya dibaca kalau dipilih admin, karena header bisa dipalsukan
+- Panjang maksimal field: nama/email/perusahaan 190, nomor 30, alamat 1000, catatan 2000 karakter (dipotong di server, `maxlength` di form)
 - Cloudflare Turnstile: on/off + site key + secret key
 
 ### 5.2 Frontend
 - **Satu tombol, multi channel**: frontend hanya menampilkan satu tombol order. Satu submit disimpan sekali, lalu dikirim ke semua channel yang aktif (email ke admin + redirect ke WhatsApp). Channel yang tidak dicentang Enable tidak menerima apa pun. Kolom `channel` berisi daftar channel dipisah koma, mis. `whatsapp,email`
 - Label tombol: label channel itu sendiri kalau hanya satu channel aktif, atau setting General → Button label kalau keduanya aktif
-- Tombol dirender lewat hook WooCommerce sesuai penempatan, plus shortcode `[ordera_button product_id=""]`
+- Tombol dirender lewat hook WooCommerce sesuai penempatan, plus shortcode `[inquira_button product_id=""]`
 - Kalau dipakai di single product, produk + variasi + qty yang dipilih ikut dikirim (tanpa harus masuk cart)
-- Shortcode `[ordera_form title="" description="" product_id="" buttons="yes|no"]`: form inline di halaman mana pun. Tanpa `product_id` mengirim isi cart (cart kosong menampilkan notice), dengan `product_id` mengirim satu produk dan tetap jalan saat cart kosong (mis. di halaman depan). Dengan `buttons="no"`, tombol `[ordera_button]` tanpa `product_id` di halaman yang sama menjadi tombol submit form ini
-- Daftar shortcode tampil di WooCommerce → Settings → Ordera → Shortcodes dan di halaman WooCommerce → Ordera
+- Shortcode `[inquira_form title="" description="" product_id="" buttons="yes|no"]`: form inline di halaman mana pun. Tanpa `product_id` mengirim isi cart (cart kosong menampilkan notice), dengan `product_id` mengirim satu produk dan tetap jalan saat cart kosong (mis. di halaman depan). Dengan `buttons="no"`, tombol `[inquira_button]` tanpa `product_id` di halaman yang sama menjadi tombol submit form ini
+- Daftar shortcode tampil di WooCommerce → Settings → Inquira → Shortcodes dan di halaman WooCommerce → Inquira
 - Modal form ringan: vanilla JS tanpa jQuery dependency, aksesibel (focus trap, ESC untuk tutup, ARIA)
-- Template bisa di-override dari theme di `yourtheme/ordera/`
+- Template bisa di-override dari theme di `yourtheme/inquira/`
 
-### 5.3 Submission Dashboard — menu `WooCommerce → Ordera`
+### 5.3 Submission Dashboard — menu `WooCommerce → Inquira`
 - **List** (`WP_List_Table`): ID, tanggal, nama, WA (link wa.me), email, channel, total, status, order (link)
 - **Filter**: channel, status, rentang tanggal
 - **Search**: nama, WA, email, ID
@@ -145,15 +147,15 @@ Diatur lewat setting `ordera_checkout_mode`:
 ### 5.4 Integrasi WooCommerce
 - Deklarasi kompatibilitas **HPOS** (`custom_order_tables`) dan **Cart/Checkout Blocks**
 - Semua akses order lewat CRUD WC (`wc_get_order`, `wc_create_order`), **tidak pernah** langsung ke `wp_posts`/`wp_postmeta`
-- Order dibuat dengan: line items, alamat billing, `customer_id` kalau login, meta `_ordera_submission_id`, `_ordera_channel`, `created_via = ordera`
-- Status custom `wc-ordera-pending` didaftarkan dan masuk ke list status order WooCommerce
+- Order dibuat dengan: line items, alamat billing, `customer_id` kalau login, meta `_inquira_submission_id`, `_inquira_channel`, `created_via = inquira`
+- Status custom `wc-inquira-pending` didaftarkan dan masuk ke list status order WooCommerce
 - Stok dikurangi mengikuti setting WC (`wc_maybe_reduce_stock_levels`) hanya saat status berubah ke processing/completed, tidak saat submission dibuat
 - Sinkron status: submission diset `converted` → order bisa ikut diubah ke `processing` (opsional, setting)
-- Metabox "Ordera" di halaman edit order: menampilkan channel dan link ke submission
+- Metabox "Inquira" di halaman edit order: menampilkan channel dan link ke submission
 
 ## 6. Database
 
-### `ordera_submissions`
+### `inquira_submissions`
 | Kolom | Tipe | Catatan |
 |---|---|---|
 | id | BIGINT UNSIGNED PK AI | |
@@ -164,7 +166,7 @@ Diatur lewat setting `ordera_checkout_mode`:
 | name | VARCHAR(190) | |
 | phone | VARCHAR(30) | dinormalisasi ke `62xxx`, index |
 | email | VARCHAR(190) NULL | index |
-| company | VARCHAR(190) NULL | sejak DB 1.1.0 |
+| company | VARCHAR(190) NULL | |
 | address | TEXT NULL | |
 | note | TEXT NULL | |
 | items | LONGTEXT | JSON snapshot: product_id, variation_id, name, sku, qty, price, subtotal, attributes |
@@ -178,7 +180,7 @@ Diatur lewat setting `ordera_checkout_mode`:
 | created_at | DATETIME | GMT, index |
 | updated_at | DATETIME | GMT |
 
-### `ordera_submission_notes`
+### `inquira_submission_notes`
 | Kolom | Tipe |
 |---|---|
 | id | BIGINT UNSIGNED PK AI |
@@ -188,13 +190,13 @@ Diatur lewat setting `ordera_checkout_mode`:
 | content | TEXT |
 | created_at | DATETIME |
 
-Schema dibuat lewat `dbDelta()` dan versinya disimpan di option `ordera_db_version`. Upgrade dicek saat `plugins_loaded`.
+Schema dibuat lewat `dbDelta()` dan versinya disimpan di option `inquira_db_version`. Upgrade dicek saat `plugins_loaded`.
 
 ## 7. Struktur File
 
 ```
-ordera/
-├── ordera.php
+inquira/
+├── inquira.php
 ├── uninstall.php
 ├── readme.txt
 ├── includes/
@@ -238,30 +240,30 @@ ordera/
 │       ├── admin-submission.php
 │       └── customer-confirmation.php
 ├── assets/
-│   ├── css/ordera.css
-│   ├── css/ordera-admin.css
-│   ├── js/ordera.js
-│   └── js/ordera-admin.js
-└── languages/ordera.pot
+│   ├── css/inquira.css
+│   ├── css/inquira-admin.css
+│   ├── js/inquira.js
+│   └── js/inquira-admin.js
+└── languages/inquira.pot
 ```
 
-Autoload: PSR-4 sederhana via `spl_autoload_register` (`Ordera\` → `includes/`). Tanpa Composer supaya bisa langsung di-zip dan diinstall.
+Autoload: PSR-4 sederhana via `spl_autoload_register` (`Inquira\` → `includes/`). Tanpa Composer supaya bisa langsung di-zip dan diinstall.
 
 ## 8. Hook Publik (untuk developer/klien)
 
 **Actions**
-- `ordera_before_submission_save` (`$data`)
-- `ordera_submission_created` (`$submission_id, $data`)
-- `ordera_order_created` (`$order_id, $submission_id`)
-- `ordera_submission_status_changed` (`$submission_id, $old, $new`)
+- `inquira_before_submission_save` (`$data`)
+- `inquira_submission_created` (`$submission_id, $data`)
+- `inquira_order_created` (`$order_id, $submission_id`)
+- `inquira_submission_status_changed` (`$submission_id, $old, $new`)
 
 **Filters**
-- `ordera_form_fields` (`$fields`)
-- `ordera_whatsapp_message` (`$message, $submission`)
-- `ordera_whatsapp_number` (`$number, $submission`)
-- `ordera_email_recipients` (`$recipients, $submission`)
-- `ordera_should_create_order` (`$bool, $submission`)
-- `ordera_button_html` (`$html, $channel, $context`)
+- `inquira_form_fields` (`$fields`)
+- `inquira_whatsapp_message` (`$message, $submission`)
+- `inquira_whatsapp_number` (`$number, $submission`)
+- `inquira_email_recipients` (`$recipients, $submission`)
+- `inquira_should_create_order` (`$bool, $submission`)
+- `inquira_button_html` (`$html, $channel, $context`)
 
 ## 9. Keamanan & Privasi
 - Nonce di setiap request AJAX dan admin action
@@ -286,8 +288,8 @@ Autoload: PSR-4 sederhana via `spl_autoload_register` (`Ordera\` → `includes/`
 | **6. QA** | Test matrix di bawah | Semua checklist lolos |
 
 ## 11. QA Checklist
-- [ ] Aktivasi Ordera ditolak kalau WooCommerce belum aktif
-- [ ] WooCommerce dinonaktifkan paksa (via FTP rename) → Ordera tidak fatal error, hanya admin notice
+- [ ] Aktivasi Inquira ditolak kalau WooCommerce belum aktif
+- [ ] WooCommerce dinonaktifkan paksa (via FTP rename) → Inquira tidak fatal error, hanya admin notice
 - [ ] WooCommerce versi di bawah minimum → admin notice, modul tidak dimuat
 - [ ] Produk simple, variable, dan qty > 1
 - [ ] Order dari single product vs dari cart

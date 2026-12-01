@@ -8,19 +8,19 @@ ini_set( 'display_errors', '1' );
 date_default_timezone_set( 'UTC' );
 
 define( 'ABSPATH', __DIR__ . '/' );
-define( 'ORDERA_VERSION', 'test' );
-define( 'ORDERA_DB_VERSION', '1.0.0' );
-define( 'ORDERA_MIN_WC_VERSION', '8.0' );
-define( 'ORDERA_PATH', dirname( __DIR__ ) . '/ordera/' );
-define( 'ORDERA_URL', 'https://shop.test/wp-content/plugins/ordera/' );
-define( 'ORDERA_BASENAME', 'ordera/ordera.php' );
-define( 'ORDERA_FILE', ORDERA_PATH . 'ordera.php' );
+define( 'INQUIRA_VERSION', 'test' );
+define( 'INQUIRA_DB_VERSION', '1.0.0' );
+define( 'INQUIRA_MIN_WC_VERSION', '8.0' );
+define( 'INQUIRA_PATH', dirname( __DIR__ ) . '/inquira/' );
+define( 'INQUIRA_URL', 'https://shop.test/wp-content/plugins/inquira/' );
+define( 'INQUIRA_BASENAME', 'inquira/inquira.php' );
+define( 'INQUIRA_FILE', INQUIRA_PATH . 'inquira.php' );
 define( 'MINUTE_IN_SECONDS', 60 );
 define( 'DAY_IN_SECONDS', 86400 );
 define( 'WC_VERSION', '11.3.1' );
-define( 'ORDERA_TEST_TZ_OFFSET', 7 * 3600 );
+define( 'INQUIRA_TEST_TZ_OFFSET', 7 * 3600 );
 
-class Ordera_Test_Response extends Exception {
+class Inquira_Test_Response extends Exception {
 	public $success;
 	public $data;
 	public $status;
@@ -139,7 +139,7 @@ class WC_Product {
 	}
 }
 
-class Ordera_Test_Cart {
+class Inquira_Test_Cart {
 	public $items   = array();
 	public $emptied = false;
 
@@ -159,7 +159,7 @@ class Ordera_Test_Cart {
 	}
 }
 
-class Ordera_Test_Mailer {
+class Inquira_Test_Mailer {
 	public $sent = array();
 	public $fail = false;
 
@@ -178,14 +178,14 @@ class Ordera_Test_Mailer {
 	}
 }
 
-class Ordera_Test_WC {
+class Inquira_Test_WC {
 	public $cart;
 	public $customer = null;
 	public $mailer;
 
 	public function __construct() {
-		$this->cart   = new Ordera_Test_Cart();
-		$this->mailer = new Ordera_Test_Mailer();
+		$this->cart   = new Inquira_Test_Cart();
+		$this->mailer = new Inquira_Test_Mailer();
 	}
 
 	public function mailer() {
@@ -286,7 +286,7 @@ class WC_Order {
 	}
 }
 
-class Ordera_Test_Wpdb {
+class Inquira_Test_Wpdb {
 	public $prefix      = 'wp_';
 	public $options     = 'wp_options';
 	public $insert_id   = 0;
@@ -304,7 +304,7 @@ class Ordera_Test_Wpdb {
 		$this->pdo = new PDO( 'sqlite::memory:' );
 		$this->pdo->setAttribute( PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION );
 		$this->pdo->exec(
-			'CREATE TABLE wp_ordera_submissions (
+			'CREATE TABLE wp_inquira_submissions (
 				id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER NULL, user_id INTEGER NULL,
 				channel TEXT, status TEXT, name TEXT, phone TEXT, email TEXT NULL, company TEXT NULL, address TEXT NULL, note TEXT NULL,
 				items TEXT, total NUMERIC, currency TEXT, wa_target TEXT NULL, source_url TEXT NULL, utm TEXT NULL,
@@ -312,7 +312,7 @@ class Ordera_Test_Wpdb {
 			)'
 		);
 		$this->pdo->exec(
-			'CREATE TABLE wp_ordera_submission_notes (
+			'CREATE TABLE wp_inquira_submission_notes (
 				id INTEGER PRIMARY KEY AUTOINCREMENT, submission_id INTEGER, author_id INTEGER NULL,
 				type TEXT, content TEXT, created_at TEXT
 			)'
@@ -420,18 +420,18 @@ class Ordera_Test_Wpdb {
 	}
 }
 
-$GLOBALS['wpdb'] = new Ordera_Test_Wpdb();
+$GLOBALS['wpdb'] = new Inquira_Test_Wpdb();
 
-function ordera_test_reset() {
-	$GLOBALS['ordera_test_options']    = array( 'admin_email' => 'admin@shop.test' );
-	$GLOBALS['ordera_test_transients'] = array();
-	$GLOBALS['ordera_test_hooks']      = array();
-	$GLOBALS['ordera_test_actions']    = array();
-	$GLOBALS['ordera_test_products']   = array();
-	$GLOBALS['ordera_test_nonce_ok']   = true;
-	$GLOBALS['ordera_test_user_id']    = 0;
-	$GLOBALS['ordera_test_wc']         = new Ordera_Test_WC();
-	$GLOBALS['ordera_test_http']       = array( 'success' => true );
+function inquira_test_reset() {
+	$GLOBALS['inquira_test_options']    = array( 'admin_email' => 'admin@shop.test' );
+	$GLOBALS['inquira_test_transients'] = array();
+	$GLOBALS['inquira_test_hooks']      = array();
+	$GLOBALS['inquira_test_actions']    = array();
+	$GLOBALS['inquira_test_products']   = array();
+	$GLOBALS['inquira_test_nonce_ok']   = true;
+	$GLOBALS['inquira_test_user_id']    = 0;
+	$GLOBALS['inquira_test_wc']         = new Inquira_Test_WC();
+	$GLOBALS['inquira_test_http']       = array( 'success' => true );
 	$GLOBALS['wpdb']->reset();
 	WC_Order::$created     = array();
 	WC_Order::$throw       = false;
@@ -439,6 +439,8 @@ function ordera_test_reset() {
 	$_POST                 = array();
 	$_GET                  = array();
 	$_SERVER['HTTP_USER_AGENT'] = 'UnitTest/1.0';
+	$_SERVER['REMOTE_ADDR']     = '203.0.113.10';
+	unset( $_SERVER['HTTP_CF_CONNECTING_IP'], $_SERVER['HTTP_X_REAL_IP'], $_SERVER['HTTP_X_FORWARDED_FOR'] );
 }
 
 // Translation and escaping.
@@ -470,34 +472,34 @@ function wp_unslash( $value ) { return $value; }
 function wc_clean( $value ) { return is_array( $value ) ? array_map( 'wc_clean', $value ) : sanitize_text_field( $value ); }
 
 // Hooks.
-function add_filter( $tag, $callback, $priority = 10, $args = 1 ) { $GLOBALS['ordera_test_hooks'][ $tag ][] = $callback; return true; }
+function add_filter( $tag, $callback, $priority = 10, $args = 1 ) { $GLOBALS['inquira_test_hooks'][ $tag ][] = $callback; return true; }
 function add_action( $tag, $callback, $priority = 10, $args = 1 ) { return add_filter( $tag, $callback ); }
 function remove_action( $tag, $callback, $priority = 10 ) {
-	foreach ( isset( $GLOBALS['ordera_test_hooks'][ $tag ] ) ? $GLOBALS['ordera_test_hooks'][ $tag ] : array() as $index => $registered ) {
+	foreach ( isset( $GLOBALS['inquira_test_hooks'][ $tag ] ) ? $GLOBALS['inquira_test_hooks'][ $tag ] : array() as $index => $registered ) {
 		if ( $registered == $callback ) { // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual -- Compare callables.
-			unset( $GLOBALS['ordera_test_hooks'][ $tag ][ $index ] );
+			unset( $GLOBALS['inquira_test_hooks'][ $tag ][ $index ] );
 		}
 	}
 	return true;
 }
 function apply_filters( $tag, $value, ...$args ) {
-	foreach ( isset( $GLOBALS['ordera_test_hooks'][ $tag ] ) ? $GLOBALS['ordera_test_hooks'][ $tag ] : array() as $callback ) {
+	foreach ( isset( $GLOBALS['inquira_test_hooks'][ $tag ] ) ? $GLOBALS['inquira_test_hooks'][ $tag ] : array() as $callback ) {
 		$value = call_user_func_array( $callback, array_merge( array( $value ), $args ) );
 	}
 	return $value;
 }
 function do_action( $tag, ...$args ) {
-	$GLOBALS['ordera_test_actions'][] = array( $tag, $args );
-	foreach ( isset( $GLOBALS['ordera_test_hooks'][ $tag ] ) ? $GLOBALS['ordera_test_hooks'][ $tag ] : array() as $callback ) {
+	$GLOBALS['inquira_test_actions'][] = array( $tag, $args );
+	foreach ( isset( $GLOBALS['inquira_test_hooks'][ $tag ] ) ? $GLOBALS['inquira_test_hooks'][ $tag ] : array() as $callback ) {
 		call_user_func_array( $callback, $args );
 	}
 }
 
 // Options and transients.
-function get_option( $key, $default = false ) { return array_key_exists( $key, $GLOBALS['ordera_test_options'] ) ? $GLOBALS['ordera_test_options'][ $key ] : $default; }
-function update_option( $key, $value ) { $GLOBALS['ordera_test_options'][ $key ] = $value; return true; }
-function get_transient( $key ) { return isset( $GLOBALS['ordera_test_transients'][ $key ] ) ? $GLOBALS['ordera_test_transients'][ $key ] : false; }
-function set_transient( $key, $value ) { $GLOBALS['ordera_test_transients'][ $key ] = $value; return true; }
+function get_option( $key, $default = false ) { return array_key_exists( $key, $GLOBALS['inquira_test_options'] ) ? $GLOBALS['inquira_test_options'][ $key ] : $default; }
+function update_option( $key, $value ) { $GLOBALS['inquira_test_options'][ $key ] = $value; return true; }
+function get_transient( $key ) { return isset( $GLOBALS['inquira_test_transients'][ $key ] ) ? $GLOBALS['inquira_test_transients'][ $key ] : false; }
+function set_transient( $key, $value ) { $GLOBALS['inquira_test_transients'][ $key ] = $value; return true; }
 
 // Misc WordPress.
 function is_wp_error( $thing ) { return $thing instanceof WP_Error; }
@@ -506,24 +508,24 @@ function wp_json_encode( $data ) { return json_encode( $data ); }
 function wp_list_pluck( $list, $field ) { return array_map( function ( $row ) use ( $field ) { return is_object( $row ) ? $row->$field : $row[ $field ]; }, $list ); }
 function wp_rand( $min, $max ) { return mt_rand( $min, $max ); }
 function wp_hash( $data ) { return hash_hmac( 'md5', $data, 'test-salt' ); }
-function current_time( $type, $gmt = false ) { return gmdate( 'Y-m-d H:i:s', time() + ( $gmt ? 0 : ORDERA_TEST_TZ_OFFSET ) ); }
-function get_gmt_from_date( $date, $format = 'Y-m-d H:i:s' ) { return gmdate( $format, strtotime( $date . ' UTC' ) - ORDERA_TEST_TZ_OFFSET ); }
-function get_date_from_gmt( $date, $format = 'Y-m-d H:i:s' ) { return gmdate( $format, strtotime( $date . ' UTC' ) + ORDERA_TEST_TZ_OFFSET ); }
-function wp_date( $format, $timestamp = null ) { return gmdate( $format, ( null === $timestamp ? time() : $timestamp ) + ORDERA_TEST_TZ_OFFSET ); }
+function current_time( $type, $gmt = false ) { return gmdate( 'Y-m-d H:i:s', time() + ( $gmt ? 0 : INQUIRA_TEST_TZ_OFFSET ) ); }
+function get_gmt_from_date( $date, $format = 'Y-m-d H:i:s' ) { return gmdate( $format, strtotime( $date . ' UTC' ) - INQUIRA_TEST_TZ_OFFSET ); }
+function get_date_from_gmt( $date, $format = 'Y-m-d H:i:s' ) { return gmdate( $format, strtotime( $date . ' UTC' ) + INQUIRA_TEST_TZ_OFFSET ); }
+function wp_date( $format, $timestamp = null ) { return gmdate( $format, ( null === $timestamp ? time() : $timestamp ) + INQUIRA_TEST_TZ_OFFSET ); }
 function get_bloginfo() { return 'Toko &amp; Co'; }
 function locate_template() { return ''; }
 function admin_url( $path = '' ) { return 'https://shop.test/wp-admin/' . $path; }
 function add_query_arg( $args, $url ) { return $url . ( false === strpos( $url, '?' ) ? '?' : '&' ) . http_build_query( $args ); }
 function get_permalink( $id ) { return 'https://shop.test/?page_id=' . (int) $id; }
 function get_post_status( $id ) { return 77 === (int) $id ? 'publish' : false; }
-function get_current_user_id() { return $GLOBALS['ordera_test_user_id']; }
-function is_user_logged_in() { return $GLOBALS['ordera_test_user_id'] > 0; }
+function get_current_user_id() { return $GLOBALS['inquira_test_user_id']; }
+function is_user_logged_in() { return $GLOBALS['inquira_test_user_id'] > 0; }
 function nocache_headers() {}
-function check_ajax_referer() { return $GLOBALS['ordera_test_nonce_ok']; }
+function check_ajax_referer() { return $GLOBALS['inquira_test_nonce_ok']; }
 function wp_create_nonce() { return 'nonce123'; }
-function wp_send_json_success( $data = null ) { throw new Ordera_Test_Response( true, $data, 200 ); }
-function wp_send_json_error( $data = null, $status = 200 ) { throw new Ordera_Test_Response( false, $data, $status ); }
-function wp_remote_post() { return array( 'body' => json_encode( $GLOBALS['ordera_test_http'] ) ); }
+function wp_send_json_success( $data = null ) { throw new Inquira_Test_Response( true, $data, 200 ); }
+function wp_send_json_error( $data = null, $status = 200 ) { throw new Inquira_Test_Response( false, $data, $status ); }
+function wp_remote_post() { return array( 'body' => json_encode( $GLOBALS['inquira_test_http'] ) ); }
 function wp_remote_retrieve_body( $response ) { return $response['body']; }
 function number_format_i18n( $number, $decimals = 0 ) { return number_format( (float) $number, $decimals, ',', '.' ); }
 function taxonomy_exists( $taxonomy ) { return 'pa_color' === $taxonomy; }
@@ -535,8 +537,8 @@ function wp_enqueue_style() {}
 function wp_enqueue_script() {}
 
 // WooCommerce.
-function WC() { return $GLOBALS['ordera_test_wc']; }
-function wc_get_product( $id ) { return isset( $GLOBALS['ordera_test_products'][ $id ] ) ? $GLOBALS['ordera_test_products'][ $id ] : false; }
+function WC() { return $GLOBALS['inquira_test_wc']; }
+function wc_get_product( $id ) { return isset( $GLOBALS['inquira_test_products'][ $id ] ) ? $GLOBALS['inquira_test_products'][ $id ] : false; }
 function wc_get_order( $id ) { return isset( WC_Order::$created[ $id ] ) ? WC_Order::$created[ $id ] : false; }
 function wc_create_order( $args = array() ) { $order = new WC_Order( $args ); $order->save(); return $order; }
 function wc_get_order_statuses() { return apply_filters( 'wc_order_statuses', array( 'wc-pending' => 'Pending payment', 'wc-processing' => 'Processing', 'wc-completed' => 'Completed' ) ); }
@@ -550,8 +552,8 @@ function get_woocommerce_currency() { return 'IDR'; }
 
 spl_autoload_register(
 	function ( $class_name ) {
-		if ( 0 === strpos( $class_name, 'Ordera\\' ) ) {
-			$file = ORDERA_PATH . 'includes/' . str_replace( '\\', '/', substr( $class_name, 7 ) ) . '.php';
+		if ( 0 === strpos( $class_name, 'Inquira\\' ) ) {
+			$file = INQUIRA_PATH . 'includes/' . str_replace( '\\', '/', substr( $class_name, 7 ) ) . '.php';
 
 			if ( is_readable( $file ) ) {
 				require_once $file;
@@ -560,6 +562,6 @@ spl_autoload_register(
 	}
 );
 
-require_once ORDERA_PATH . 'includes/Helpers.php';
+require_once INQUIRA_PATH . 'includes/Helpers.php';
 
-ordera_test_reset();
+inquira_test_reset();

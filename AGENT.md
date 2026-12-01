@@ -1,18 +1,18 @@
-# agent.md — Ordera
+# agent.md — Inquira
 
-Instruksi untuk AI coding agent yang mengerjakan plugin **Ordera**. Baca file ini dan `plan.md` sebelum menulis kode apa pun. `plan.md` adalah sumber kebenaran untuk scope, fitur, dan schema.
+Instruksi untuk AI coding agent yang mengerjakan plugin **Inquira**. Baca file ini dan `plan.md` sebelum menulis kode apa pun. `plan.md` adalah sumber kebenaran untuk scope, fitur, dan schema.
 
 ## Konteks
 
-- Ordera adalah plugin WooCommerce **generik** yang dipakai di banyak project klien.
+- Inquira adalah plugin WooCommerce **generik** yang dipakai di banyak project klien.
 - Jangan hardcode apa pun yang spesifik ke klien (nomor WA, email, teks, warna, nama brand). Semuanya harus lewat settings, filter, atau template override.
 - Bahasa komunikasi dengan user: Bahasa Indonesia, santai, singkat. Bahasa di kode (nama variabel, fungsi, class): Inggris.
-- String UI default ditulis dalam Bahasa Inggris dan dibungkus fungsi i18n dengan text domain `ordera`.
+- String UI default ditulis dalam Bahasa Inggris dan dibungkus fungsi i18n dengan text domain `inquira`.
 
 ## Aturan Wajib
 
-0. **WooCommerce wajib.** Header `ordera.php` harus memuat `Requires Plugins: woocommerce`. Bootstrap mengecek `class_exists( 'WooCommerce' )` dan versi minimum (`ORDERA_MIN_WC_VERSION`) di `plugins_loaded`. Kalau gagal, jangan memuat modul apa pun; tampilkan admin notice saja. Tidak boleh ada kode yang memanggil fungsi atau class WooCommerce sebelum pengecekan ini lolos, termasuk di level file (top-level `use` boleh, pemanggilan tidak).
-1. **Data dulu, aksi kemudian.** Submission harus tersimpan di `ordera_submissions` sebelum membuat order, mengirim email, atau mengembalikan URL WhatsApp. Kalau penyimpanan gagal, hentikan proses dan kembalikan error.
+0. **WooCommerce wajib.** Header `inquira.php` harus memuat `Requires Plugins: woocommerce`. Bootstrap mengecek `class_exists( 'WooCommerce' )` dan versi minimum (`INQUIRA_MIN_WC_VERSION`) di `plugins_loaded`. Kalau gagal, jangan memuat modul apa pun; tampilkan admin notice saja. Tidak boleh ada kode yang memanggil fungsi atau class WooCommerce sebelum pengecekan ini lolos, termasuk di level file (top-level `use` boleh, pemanggilan tidak).
+1. **Data dulu, aksi kemudian.** Submission harus tersimpan di `inquira_submissions` sebelum membuat order, mengirim email, atau mengembalikan URL WhatsApp. Kalau penyimpanan gagal, hentikan proses dan kembalikan error.
 2. **HPOS-safe.** Akses order hanya lewat CRUD WooCommerce (`wc_get_order`, `wc_create_order`, `$order->update_meta_data()`, `$order->save()`). Dilarang query langsung ke `wp_posts` / `wp_postmeta` untuk order.
 3. **Jangan percaya harga dari client.** Selalu hitung ulang item, harga, dan total di server dari product/variation ID.
 4. **Keamanan.** Nonce di setiap AJAX dan admin action, cek capability `manage_woocommerce` di semua halaman admin, `$wpdb->prepare()` di setiap query, sanitize semua input, escape semua output.
@@ -24,16 +24,16 @@ Instruksi untuk AI coding agent yang mengerjakan plugin **Ordera**. Baca file in
 
 | Hal | Format | Contoh |
 |---|---|---|
-| Namespace | `Ordera\{Folder}` | `Ordera\Woo\OrderBridge` |
+| Namespace | `Inquira\{Folder}` | `Inquira\Woo\OrderBridge` |
 | File class | PascalCase sesuai nama class | `includes/Woo/OrderBridge.php` |
-| Fungsi global | `ordera_` + snake_case | `ordera_get_setting()` |
-| Option | `ordera_` + snake_case | `ordera_whatsapp_enabled` |
-| Hook | `ordera_` + snake_case | `ordera_submission_created` |
-| Meta order | `_ordera_` + snake_case | `_ordera_submission_id` |
-| AJAX action | `ordera_` + verb | `ordera_submit` |
-| CSS class | `ordera-` + nama, **satu tanda hubung**, tanpa `--` atau `__` | `ordera-modal`, `ordera-modal-header`, `ordera-button-whatsapp` |
-| JS global | `window.Ordera` | `Ordera.openModal()` |
-| Handle asset | `ordera-` | `ordera-frontend`, `ordera-admin` |
+| Fungsi global | `inquira_` + snake_case | `inquira_get_setting()` |
+| Option | `inquira_` + snake_case | `inquira_whatsapp_enabled` |
+| Hook | `inquira_` + snake_case | `inquira_submission_created` |
+| Meta order | `_inquira_` + snake_case | `_inquira_submission_id` |
+| AJAX action | `inquira_` + verb | `inquira_submit` |
+| CSS class | `inquira-` + nama, **satu tanda hubung**, tanpa `--` atau `__` | `inquira-modal`, `inquira-modal-header`, `inquira-button-whatsapp` |
+| JS global | `window.Inquira` | `Inquira.openModal()` |
+| Handle asset | `inquira-` | `inquira-frontend`, `inquira-admin` |
 
 ## Standar Kode
 
@@ -55,16 +55,16 @@ Instruksi untuk AI coding agent yang mengerjakan plugin **Ordera**. Baca file in
   - Desktop: `min-width: 922px`
   - Tablet: `min-width: 545px` and `max-width: 921px`
   - Mobile: `max-width: 544px`
-- Gunakan CSS custom properties (`--ordera-primary`, `--ordera-radius`, dll.) supaya mudah di-theme per klien.
-- Jangan override style global tema; semua selector di-scope dengan prefix `ordera-`.
+- Gunakan CSS custom properties (`--inquira-primary`, `--inquira-radius`, dll.) supaya mudah di-theme per klien.
+- Jangan override style global tema; semua selector di-scope dengan prefix `inquira-`.
 
 **Template**
-- Semua HTML frontend dan email ada di `templates/`, dimuat lewat helper `ordera_get_template()` yang mengecek override di `yourtheme/ordera/` terlebih dulu.
+- Semua HTML frontend dan email ada di `templates/`, dimuat lewat helper `inquira_get_template()` yang mengecek override di `yourtheme/inquira/` terlebih dulu.
 
 ## Database
 
 - Schema persis seperti di `plan.md` bagian 6.
-- Perubahan schema: naikkan `ORDERA_DB_VERSION`, update `Installer::create_tables()`, dan biarkan `dbDelta` yang menangani migrasi.
+- Perubahan schema: naikkan `INQUIRA_DB_VERSION`, update `Installer::create_tables()`, dan biarkan `dbDelta` yang menangani migrasi.
 - Waktu disimpan dalam GMT (`current_time( 'mysql', true )`), ditampilkan sesuai timezone situs.
 
 ## Alur Kerja Agent
