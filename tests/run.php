@@ -1696,9 +1696,9 @@ test(
 		\Ordera\Admin\Menu::render_shortcode_reference();
 		$html = ob_get_clean();
 
-		contains( 'value="[ordera_form]"', $html );
-		contains( 'value="[ordera_form product_id=&quot;123&quot;]"', $html );
-		contains( 'value="[ordera_button]"', $html );
+		contains( '<code class="ordera-shortcode-code">[ordera_form]</code>', $html );
+		contains( '[ordera_form product_id=&quot;123&quot;]', $html );
+		contains( '<code class="ordera-shortcode-code">[ordera_button]</code>', $html );
 	}
 );
 

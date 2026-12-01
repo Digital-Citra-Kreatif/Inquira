@@ -71,6 +71,14 @@ class Menu {
 	 * @return void
 	 */
 	public function enqueue_assets( $hook ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read only request.
+		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+
+		if ( 'woocommerce_page_wc-settings' === $hook && 'ordera' === $tab ) {
+			wp_enqueue_style( 'ordera-admin', ORDERA_URL . 'assets/css/ordera-admin.css', array(), ORDERA_VERSION );
+			return;
+		}
+
 		if ( '' === $this->hook || $hook !== $this->hook ) {
 			return;
 		}
@@ -319,6 +327,10 @@ class Menu {
 	public static function render_shortcode_reference() {
 		?>
 		<table class="widefat striped ordera-shortcode-table">
+			<colgroup>
+				<col class="ordera-shortcode-col-code">
+				<col>
+			</colgroup>
 			<thead>
 				<tr>
 					<th scope="col"><?php esc_html_e( 'Shortcode', 'ordera' ); ?></th>
@@ -328,7 +340,7 @@ class Menu {
 			<tbody>
 				<?php foreach ( Shortcode::get_reference() as $row ) : ?>
 					<tr>
-						<td><input type="text" class="ordera-shortcode-code widefat code" value="<?php echo esc_attr( $row['shortcode'] ); ?>" readonly onfocus="this.select();"></td>
+						<td><code class="ordera-shortcode-code"><?php echo esc_html( $row['shortcode'] ); ?></code></td>
 						<td><?php echo esc_html( $row['description'] ); ?></td>
 					</tr>
 				<?php endforeach; ?>
