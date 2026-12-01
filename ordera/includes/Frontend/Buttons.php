@@ -50,49 +50,42 @@ class Buttons {
 	}
 
 	/**
-	 * Render output.
+	 * Render the single order button.
+	 *
+	 * One button sends the submission to every enabled channel.
 	 *
 	 * @param string $context Context.
 	 * @param array  $args    Args.
 	 * @return string
 	 */
 	public static function render( $context, array $args = array() ) {
-		$channels   = ordera_get_enabled_channels();
-		$only       = isset( $args['channel'] ) ? (string) $args['channel'] : '';
+		$channel_id = ordera_get_primary_channel();
 		$product_id = isset( $args['product_id'] ) ? absint( $args['product_id'] ) : 0;
 
-		if ( '' !== $only ) {
-			$channels = array_intersect_key( $channels, array( $only => true ) );
-		}
-
-		if ( empty( $channels ) ) {
+		if ( '' === $channel_id ) {
 			return '';
 		}
 
 		Modal::request();
 
-		$html = '';
+		$button = ordera_get_template_html(
+			'button.php',
+			array(
+				'channel'    => $channel_id,
+				'label'      => ordera_get_button_label(),
+				'context'    => $context,
+				'product_id' => $product_id,
+			)
+		);
 
-		foreach ( $channels as $channel_id => $channel ) {
-			$button = ordera_get_template_html(
-				'button.php',
-				array(
-					'channel'    => $channel_id,
-					'label'      => $channel->get_label(),
-					'context'    => $context,
-					'product_id' => $product_id,
-				)
-			);
-
-			/**
-			 * Button HTML filter.
-			 *
-			 * @param string $button     Button.
-			 * @param string $channel_id Channel ID.
-			 * @param string $context    Context.
-			 */
-			$html .= apply_filters( 'ordera_button_html', $button, $channel_id, $context );
-		}
+		/**
+		 * Button HTML filter.
+		 *
+		 * @param string $button     Button.
+		 * @param string $channel_id Primary channel ID, used for the style and icon.
+		 * @param string $context    Context.
+		 */
+		$html = apply_filters( 'ordera_button_html', $button, $channel_id, $context );
 
 		return '<div class="ordera-buttons ordera-buttons-' . esc_attr( str_replace( '_', '-', $context ) ) . '">' . $html . '<p class="ordera-notice" role="alert" hidden></p></div>';
 	}

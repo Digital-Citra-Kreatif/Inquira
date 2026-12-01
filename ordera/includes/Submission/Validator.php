@@ -17,12 +17,12 @@ class Validator {
 	/**
 	 * Validate fields.
 	 *
-	 * @param array  $raw     Raw.
-	 * @param string $channel Channel.
+	 * @param array           $raw      Raw.
+	 * @param string|string[] $channels Channel ID or list of channel IDs.
 	 * @return array|\WP_Error
 	 */
-	public function validate_fields( array $raw, $channel ) {
-		$fields = ordera_get_form_fields( $channel );
+	public function validate_fields( array $raw, $channels ) {
+		$fields = ordera_get_form_fields( $channels );
 		$clean  = array(
 			'name'    => '',
 			'phone'   => '',

@@ -9,7 +9,6 @@
 
 	// Shared state
 	var state = {
-		channel: '',
 		context: {},
 		opener: null,
 		nonce: null,
@@ -217,44 +216,6 @@
 		}
 	}
 
-	// Channel rules
-	function applyChannel( root, channel ) {
-		var inline = isInline( root );
-
-		root.setAttribute( 'data-ordera-channel', channel );
-
-		root.querySelectorAll( '.ordera-field[data-ordera-show]' ).forEach( function ( field ) {
-			var shown = field.getAttribute( 'data-ordera-show' ).split( ' ' ).indexOf( channel ) !== -1;
-			var visible = inline || shown;
-			var required = shown && field.getAttribute( 'data-ordera-required' ).split( ' ' ).indexOf( channel ) !== -1;
-			var input = field.querySelector( '.ordera-input' );
-			var marker = field.querySelector( '.ordera-required' );
-			var optional = field.querySelector( '.ordera-optional' );
-
-			field.hidden = ! visible;
-
-			if ( input ) {
-				input.disabled = ! visible;
-				input.required = required;
-
-				if ( required ) {
-					input.setAttribute( 'aria-required', 'true' );
-				} else {
-					input.removeAttribute( 'aria-required' );
-					input.removeAttribute( 'aria-invalid' );
-				}
-			}
-
-			if ( marker ) {
-				marker.hidden = ! required;
-			}
-
-			if ( optional ) {
-				optional.hidden = required;
-			}
-		} );
-	}
-
 	// Client validation
 	function validate( root, form ) {
 		var invalid = null;
@@ -280,13 +241,12 @@
 	}
 
 	// Request payload
-	function buildBody( form, nonce, channel, context ) {
+	function buildBody( form, nonce, context ) {
 		var body = new FormData( form );
 		var utm = readUtm();
 
 		body.append( 'action', 'ordera_submit' );
 		body.append( 'nonce', nonce || '' );
-		body.append( 'channel', channel );
 		body.append( 'source_url', window.location.href );
 
 		if ( context.productId ) {
@@ -310,12 +270,12 @@
 	}
 
 	// AJAX submit
-	function send( form, channel, context, retried ) {
+	function send( form, context, retried ) {
 		return ensureNonce().then( function ( nonce ) {
 			return window.fetch( config.ajaxUrl, {
 				method: 'POST',
 				credentials: 'same-origin',
-				body: buildBody( form, nonce, channel, context )
+				body: buildBody( form, nonce, context )
 			} );
 		} ).then( function ( response ) {
 			return response.json();
@@ -323,7 +283,7 @@
 			if ( json && ! json.success && json.data && 'nonce' === json.data.code && ! retried ) {
 				state.nonce = null;
 				state.noncePromise = null;
-				return send( form, channel, context, true );
+				return send( form, context, true );
 			}
 
 			return json;
@@ -379,14 +339,12 @@
 	}
 
 	// Submit flow
-	function submitRoot( root, channel, context, trigger ) {
+	function submitRoot( root, context, trigger ) {
 		var form = root.querySelector( '.ordera-form' );
 
-		if ( ! form || state.busy || ! channel ) {
+		if ( ! form || state.busy ) {
 			return;
 		}
-
-		applyChannel( root, channel );
 
 		if ( ! validate( root, form ) ) {
 			return;
@@ -395,7 +353,7 @@
 		setMessage( root, '' );
 		setBusy( root, true, trigger );
 
-		send( form, channel, context, false ).then( function ( json ) {
+		send( form, context, false ).then( function ( json ) {
 			var field;
 
 			setBusy( root, false, trigger );
@@ -423,15 +381,26 @@
 		} );
 	}
 
+	// Inline context
+	function inlineContext( root ) {
+		var productId = root.getAttribute( 'data-ordera-product' );
+
+		if ( ! productId ) {
+			return { source: 'inline' };
+		}
+
+		return { source: 'inline', productId: productId, quantity: 1, attributes: {} };
+	}
+
 	// Modal controls
+	// The first argument is kept for backwards compatibility and ignored:
+	// every submission goes to all enabled channels.
 	Ordera.openModal = function ( channel, context, opener ) {
 		var modal = getModal();
 		var root;
 		var form;
 		var result;
-		var label;
 		var first;
-		var labels = i18n.submit || {};
 
 		if ( ! modal ) {
 			return;
@@ -448,22 +417,14 @@
 
 		clearNotice( opener );
 
-		state.channel = channel;
 		state.context = context;
 		state.opener = opener || document.activeElement;
 
 		root = modal.querySelector( '[data-ordera-root]' );
 		form = root.querySelector( '.ordera-form' );
 		result = root.querySelector( '.ordera-form-result' );
-		label = form.querySelector( '.ordera-submit .ordera-button-label' );
 
-		modal.setAttribute( 'data-ordera-channel', channel );
-		applyChannel( root, channel );
 		setMessage( root, '' );
-
-		if ( label && labels[ channel ] ) {
-			label.textContent = labels[ channel ];
-		}
 
 		form.hidden = false;
 		result.hidden = true;
@@ -532,17 +493,11 @@
 
 		event.preventDefault();
 
-		if ( isInline( root ) ) {
-			submitRoot(
-				root,
-				( trigger && trigger.getAttribute( 'data-ordera-channel' ) ) || root.getAttribute( 'data-ordera-channel' ),
-				{ source: 'inline' },
-				trigger || root.querySelector( '.ordera-submit' )
-			);
-			return;
-		}
-
-		submitRoot( root, state.channel, state.context, trigger || root.querySelector( '.ordera-submit' ) );
+		submitRoot(
+			root,
+			isInline( root ) ? inlineContext( root ) : state.context,
+			trigger || root.querySelector( '.ordera-submit' )
+		);
 	}
 
 	function onClick( event ) {
@@ -558,7 +513,7 @@
 			inline = getInlineRoot();
 
 			if ( inline && ! context.productId && ! inline.querySelector( '.ordera-form' ).hidden ) {
-				submitRoot( inline, opener.getAttribute( 'data-ordera-open' ), { source: 'inline' }, opener );
+				submitRoot( inline, inlineContext( inline ), opener );
 				return;
 			}
 
@@ -579,8 +534,6 @@
 		if ( ! root ) {
 			return;
 		}
-
-		applyChannel( root, root.getAttribute( 'data-ordera-channel' ) );
 
 		root.addEventListener( 'focusin', function prepare() {
 			root.removeEventListener( 'focusin', prepare );

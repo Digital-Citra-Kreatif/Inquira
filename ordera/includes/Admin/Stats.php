@@ -53,7 +53,9 @@ class Stats {
 		}
 
 		foreach ( (array) $by_channel as $row ) {
-			$channels[ $row->channel ] = (int) $row->total;
+			foreach ( array_filter( explode( ',', (string) $row->channel ) ) as $channel ) {
+				$channels[ $channel ] = ( isset( $channels[ $channel ] ) ? $channels[ $channel ] : 0 ) + (int) $row->total;
+			}
 		}
 
 		return array(

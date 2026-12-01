@@ -1020,7 +1020,7 @@ test(
 );
 
 test(
-	'bad nonce, honeypot and disabled channel are rejected without saving',
+	'bad nonce, honeypot and no enabled channel are rejected without saving',
 	function () {
 		enable_whatsapp();
 		product( array( 'id' => 10 ) );
@@ -1035,24 +1035,78 @@ test(
 				'ordera_website' => 'http://spam',
 			)
 		);
-		$channel  = submit(
+		option( 'whatsapp_enabled', 'no' );
+		$disabled = submit( array( 'product_id' => 10 ) );
+
+		same( array( 403, 'nonce' ), array( $nonce->status, $nonce->data['code'] ) );
+		same( 400, $honeypot->status );
+		same( 400, $disabled->status );
+		same( 0, row_count() );
+	}
+);
+
+test(
+	'one submit goes to WhatsApp and email when both are enabled',
+	function () {
+		enable_whatsapp();
+		option( 'email_enabled', 'yes' );
+		option( 'email_recipients', 'sales@shop.test' );
+		option( 'thankyou_page_id', 77 );
+		product( array( 'id' => 10 ) );
+
+		$response = submit(
 			array(
 				'product_id' => 10,
 				'channel'    => 'email',
 			)
 		);
-		$unknown  = submit(
+		$row      = ( new Repository() )->get( 1 );
+		$sent     = WC()->mailer()->sent;
+		$order    = wc_get_order( $row->order_id );
+
+		same( true, $response->success, 'email is optional while WhatsApp is enabled' );
+		same( 1, row_count(), 'one submission for both channels' );
+		same( 'whatsapp,email', $row->channel, 'client channel ignored' );
+		same( '628111111111', $row->wa_target );
+		same( 1, count( $sent ), 'admin email sent, no customer email without an address' );
+		same( 'sales@shop.test', $sent[0]['to'] );
+		contains( 'via WhatsApp + Email', $sent[0]['message'] );
+		contains( 'https://wa.me/628111111111?text=', $response->data['redirect'], 'WhatsApp redirect wins over the thank-you page' );
+		same( 'whatsapp,email', $order->meta['_ordera_channel'] );
+	}
+);
+
+test(
+	'a channel that is not enabled receives nothing',
+	function () {
+		enable_whatsapp();
+		product( array( 'id' => 10 ) );
+
+		$whatsapp = submit(
 			array(
-				'product_id' => 10,
-				'channel'    => array( 'whatsapp' ),
+				'product_id'   => 10,
+				'ordera_email' => 'budi@example.com',
 			)
 		);
 
-		same( array( 403, 'nonce' ), array( $nonce->status, $nonce->data['code'] ) );
-		same( 400, $honeypot->status );
-		same( 400, $channel->status );
-		same( 400, $unknown->status );
-		same( 0, row_count() );
+		same( 0, count( WC()->mailer()->sent ), 'email disabled: no email' );
+		same( 'whatsapp', ( new Repository() )->get( 1 )->channel );
+		contains( 'https://wa.me/', $whatsapp->data['redirect'] );
+
+		option( 'whatsapp_enabled', 'no' );
+		option( 'email_enabled', 'yes' );
+
+		$email = submit(
+			array(
+				'product_id'   => 10,
+				'ordera_email' => 'budi@example.com',
+			)
+		);
+
+		same( 'email', ( new Repository() )->get( 2 )->channel );
+		same( null, ( new Repository() )->get( 2 )->wa_target, 'WhatsApp disabled: no number picked' );
+		ok( ! isset( $email->data['redirect'] ), 'WhatsApp disabled: no wa.me redirect' );
+		contains( 'ordera-thanks', $email->data['html'] );
 	}
 );
 
@@ -1445,6 +1499,28 @@ test(
 );
 
 test(
+	'combined submissions count for each channel in filters and stats',
+	function () {
+		$repository = new Repository();
+
+		$repository->insert( sample_data( array( 'channel' => 'whatsapp,email' ) ) );
+		$repository->insert( sample_data( array( 'channel' => 'email' ) ) );
+		$repository->insert( sample_data( array( 'channel' => 'whatsapp' ) ) );
+
+		same( 2, $repository->query( array( 'channel' => 'email' ) )['total'] );
+		same( 2, $repository->query( array( 'channel' => 'whatsapp' ) )['total'] );
+		same(
+			array(
+				'whatsapp' => 2,
+				'email'    => 2,
+			),
+			( new Stats() )->get_summary()['channels']
+		);
+		same( 'WhatsApp + Email', ordera_get_channel_label( 'whatsapp,email' ) );
+	}
+);
+
+test(
 	'stats on an empty table do not divide by zero',
 	function () {
 		$summary = ( new Stats() )->get_summary();
@@ -1512,7 +1588,7 @@ test(
 );
 
 test(
-	'modal template renders fields with channel rules and a honeypot',
+	'modal template renders combined fields, one submit and a honeypot',
 	function () {
 		option( 'whatsapp_enabled', 'yes' );
 		option( 'whatsapp_numbers', '08111111111' );
@@ -1522,6 +1598,7 @@ test(
 		$html = ordera_get_template_html(
 			'modal-form.php',
 			array(
+				'channel'   => ordera_get_primary_channel(),
 				'fields'    => \Ordera\Frontend\Modal::get_fields_config(),
 				'values'    => array( 'name' => '"><script>x</script>' ),
 				'turnstile' => true,
@@ -1535,7 +1612,11 @@ test(
 		contains( 'class="ordera-turnstile"', $html );
 		contains( 'name="ordera_email"', $html );
 		contains( 'placeholder="Masukkan &quot;nama&quot; lengkap"', $html );
-		ok( 1 === preg_match( '/ordera-field-email"\s+data-ordera-show="whatsapp email"\s+data-ordera-required="email"/', $html ), 'email required only for the email channel' );
+		ok( 1 === preg_match( '/id="ordera-modal-field-phone"[^>]*required aria-required="true"/', $html ), 'phone required while WhatsApp is enabled' );
+		ok( 0 === preg_match( '/id="ordera-modal-field-email"[^>]*required/', $html ), 'email optional while WhatsApp is enabled' );
+		same( 1, substr_count( $html, 'type="submit"' ), 'one submit button' );
+		contains( 'ordera-button-whatsapp ordera-submit', $html );
+		contains( 'Continue to WhatsApp', $html );
 		ok( false === strpos( $html, 'name="ordera_company"' ), 'company hidden while disabled' );
 		ok( false === strpos( $html, '<script>x</script>' ), 'prefilled value escaped' );
 		ok( 0 === preg_match( '/class="[^"]*(--|__|[A-Z])[^"]*"/', $html ), 'class names are kebab-case' );
@@ -1543,16 +1624,16 @@ test(
 );
 
 test(
-	'inline form shortcode renders for a non-empty cart only',
+	'inline form shortcode renders one submit button for the cart or a product',
 	function () {
 		$shortcode = new \Ordera\Frontend\Shortcode();
 
 		enable_whatsapp();
 		option( 'email_enabled', 'yes' );
 		option( 'field_company_enabled', 'yes' );
-		option( 'whatsapp_label', 'Kirim Inquiry via Whatsapp' );
+		option( 'button_label', 'Kirim Pesanan' );
 
-		same( '', $shortcode->render_form( array() ), 'empty cart renders nothing' );
+		contains( 'Your cart is empty.', $shortcode->render_form( array() ), 'empty cart shows a notice' );
 
 		WC()->cart->items = array( array( 'data' => product( array( 'id' => 10 ) ) ) );
 
@@ -1564,27 +1645,60 @@ test(
 		);
 
 		contains( 'data-ordera-root="inline"', $html );
-		contains( 'data-ordera-channel="whatsapp"', $html );
 		contains( 'Informasi Pelanggan', $html );
 		contains( 'name="ordera_company"', $html );
-		contains( 'Kirim Inquiry via Whatsapp', $html );
-		same( 2, substr_count( $html, 'type="submit"' ), 'one submit button per channel' );
+		contains( 'Kirim Pesanan', $html, 'both channels use the general label' );
+		same( 1, substr_count( $html, 'type="submit"' ), 'one submit button' );
+		ok( false === strpos( $html, 'data-ordera-product' ), 'cart form has no product' );
 		ok( false === strpos( $html, 'ordera-inline-field-name' ) || false === strpos( $html, 'id="ordera-modal-field-name"' ), 'inline IDs do not clash with the modal' );
 		ok( 0 === preg_match( '/class="[^"]*(--|__|[A-Z])[^"]*"/', $html ), 'class names are kebab-case' );
 
-		$only = $shortcode->render_form(
-			array(
-				'channel' => 'email',
-				'buttons' => 'no',
-			)
-		);
+		same( 0, substr_count( $shortcode->render_form( array( 'buttons' => 'no' ) ), 'type="submit"' ), 'buttons can be hidden' );
 
-		same( 0, substr_count( $only, 'type="submit"' ), 'buttons can be hidden' );
-		contains( 'data-ordera-channel="email"', $only );
+		WC()->cart->items = array();
+		product( array( 'id' => 20 ) );
+
+		$product = $shortcode->render_form( array( 'product_id' => 20 ) );
+
+		contains( 'data-ordera-product="20"', $product, 'product form works with an empty cart' );
+		same( '', $shortcode->render_form( array( 'product_id' => 999 ) ), 'unknown product renders nothing' );
+
+		option( 'email_enabled', 'no' );
+		option( 'whatsapp_label', 'Pesan via WhatsApp' );
+		contains( 'Pesan via WhatsApp', $shortcode->render_form( array( 'product_id' => 20 ) ), 'one channel uses its own label' );
 
 		option( 'whatsapp_enabled', 'no' );
-		option( 'email_enabled', 'no' );
-		same( '', $shortcode->render_form( array() ), 'no channel renders nothing' );
+		same( '', $shortcode->render_form( array( 'product_id' => 20 ) ), 'no channel renders nothing' );
+	}
+);
+
+test(
+	'order button renders once for all enabled channels',
+	function () {
+		enable_whatsapp();
+		option( 'email_enabled', 'yes' );
+
+		$html = \Ordera\Frontend\Buttons::render( 'cart' );
+
+		same( 1, substr_count( $html, '<button' ), 'single button' );
+		contains( 'data-ordera-open="whatsapp"', $html );
+		contains( 'Send Order', $html );
+
+		option( 'whatsapp_enabled', 'no' );
+		contains( 'ordera-button-email', \Ordera\Frontend\Buttons::render( 'cart' ) );
+	}
+);
+
+test(
+	'shortcode reference lists the form and button shortcodes',
+	function () {
+		ob_start();
+		\Ordera\Admin\Menu::render_shortcode_reference();
+		$html = ob_get_clean();
+
+		contains( 'value="[ordera_form]"', $html );
+		contains( 'value="[ordera_form product_id=&quot;123&quot;]"', $html );
+		contains( 'value="[ordera_button]"', $html );
 	}
 );
 

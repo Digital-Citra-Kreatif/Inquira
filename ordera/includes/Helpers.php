@@ -20,6 +20,7 @@ function ordera_default_settings() {
 		'order_status'                => 'wc-ordera-pending',
 		'clear_cart'                  => 'yes',
 		'thankyou_page_id'            => '',
+		'button_label'                => __( 'Send Order', 'ordera' ),
 		'sync_converted'              => 'no',
 		'delete_data_on_uninstall'    => 'no',
 		'whatsapp_enabled'            => 'no',
@@ -71,7 +72,7 @@ function ordera_get_setting( $key ) {
 	$value    = get_option( 'ordera_' . $key, $fallback );
 
 	if ( is_string( $fallback ) && '' !== $fallback && '' === $value && 'thankyou_page_id' !== $key ) {
-		$text_keys = array( 'whatsapp_label', 'email_label', 'whatsapp_template', 'email_subject_admin', 'email_subject_customer' );
+		$text_keys = array( 'button_label', 'whatsapp_label', 'email_label', 'whatsapp_template', 'email_subject_admin', 'email_subject_customer' );
 
 		if ( in_array( $key, $text_keys, true ) || 0 === strpos( $key, 'field_' ) ) {
 			$value = $fallback;
@@ -139,6 +140,36 @@ function ordera_get_enabled_channels() {
 }
 
 /**
+ * Get the channel used for the button style and icon.
+ *
+ * WhatsApp wins when enabled because the customer ends up there.
+ *
+ * @return string
+ */
+function ordera_get_primary_channel() {
+	$channels = ordera_get_enabled_channels();
+
+	return empty( $channels ) ? '' : (string) key( $channels );
+}
+
+/**
+ * Get the label of the single order button.
+ *
+ * One enabled channel uses its own label, both channels share the general label.
+ *
+ * @return string
+ */
+function ordera_get_button_label() {
+	$channels = ordera_get_enabled_channels();
+
+	if ( 1 === count( $channels ) ) {
+		return reset( $channels )->get_label();
+	}
+
+	return (string) ordera_get_setting( 'button_label' );
+}
+
+/**
  * Get statuses.
  *
  * @return array
@@ -167,7 +198,7 @@ function ordera_get_status_label( $status ) {
 /**
  * Get channel label.
  *
- * @param string $channel Channel.
+ * @param string $channel Channel ID, or a comma separated list of IDs.
  * @return string
  */
 function ordera_get_channel_label( $channel ) {
@@ -175,17 +206,25 @@ function ordera_get_channel_label( $channel ) {
 		'whatsapp' => __( 'WhatsApp', 'ordera' ),
 		'email'    => __( 'Email', 'ordera' ),
 	);
+	$names  = array();
 
-	return isset( $labels[ $channel ] ) ? $labels[ $channel ] : $channel;
+	foreach ( array_filter( array_map( 'trim', explode( ',', (string) $channel ) ) ) as $id ) {
+		$names[] = isset( $labels[ $id ] ) ? $labels[ $id ] : $id;
+	}
+
+	return implode( ' + ', $names );
 }
 
 /**
  * Get form fields.
  *
- * @param string $channel Channel.
+ * Name and phone are forced for WhatsApp. Email is forced only when the
+ * email channel is the sole channel, because it is then the only contact.
+ *
+ * @param string|string[] $channels Channel ID or list of channel IDs.
  * @return array
  */
-function ordera_get_form_fields( $channel = '' ) {
+function ordera_get_form_fields( $channels = array() ) {
 	$types = array(
 		'name'    => array( 'text', 'name' ),
 		'phone'   => array( 'tel', 'tel' ),
@@ -216,17 +255,19 @@ function ordera_get_form_fields( $channel = '' ) {
 	$fields = (array) apply_filters( 'ordera_form_fields', $fields );
 	$fields = array_intersect_key( $fields, $types );
 
-	$forced = array(
-		'whatsapp' => array( 'name', 'phone' ),
-		'email'    => array( 'email' ),
-	);
+	$channels = array_values( array_filter( (array) $channels, 'is_string' ) );
+	$forced   = array();
 
-	if ( isset( $forced[ $channel ] ) ) {
-		foreach ( $forced[ $channel ] as $key ) {
-			if ( isset( $fields[ $key ] ) ) {
-				$fields[ $key ]['enabled']  = true;
-				$fields[ $key ]['required'] = true;
-			}
+	if ( in_array( 'whatsapp', $channels, true ) ) {
+		$forced = array( 'name', 'phone' );
+	} elseif ( in_array( 'email', $channels, true ) ) {
+		$forced = array( 'email' );
+	}
+
+	foreach ( $forced as $key ) {
+		if ( isset( $fields[ $key ] ) ) {
+			$fields[ $key ]['enabled']  = true;
+			$fields[ $key ]['required'] = true;
 		}
 	}
 

@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 6.8
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,9 +13,9 @@ Quick ordering via WhatsApp and an email form for WooCommerce, with its own subm
 
 == Description ==
 
-Ordera adds "Order via WhatsApp" and "Order via Email" buttons to WooCommerce. Every request is stored before the customer is sent to WhatsApp or the emails go out, so no lead is lost.
+Ordera adds one order button to WooCommerce. Every request is stored first, then sent to every enabled channel: the email goes to the admin recipients and the customer is taken to WhatsApp, so no lead is lost.
 
-* WhatsApp and email channels, switched on or off separately
+* WhatsApp and email channels, switched on or off separately. A disabled channel receives nothing.
 * Buttons on single product, cart, checkout and mini cart, plus the `[ordera_button]` shortcode
 * Optional WooCommerce order for each submission, with the custom status "Awaiting confirmation"
 * Checkout mode: next to the regular checkout, or replacing it
@@ -30,20 +30,21 @@ Ordera adds "Order via WhatsApp" and "Order via Email" buttons to WooCommerce. E
 2. Upload the `ordera` folder to `/wp-content/plugins/`, or install the zip from Plugins → Add New.
 3. Activate Ordera.
 4. Go to WooCommerce → Settings → Ordera, enable a channel and fill in its settings.
+5. The shortcode list is under WooCommerce → Settings → Ordera → Shortcodes, and on the WooCommerce → Ordera page.
 
 == Shortcodes ==
 
-`[ordera_button channel="whatsapp" product_id="123"]`
+`[ordera_button product_id="123"]`
 
-* `channel`: `whatsapp` or `email`. Leave empty to show every enabled channel.
 * `product_id`: a product to order directly. Leave empty to submit the current cart.
 
-`[ordera_form title="" description="" channel="" buttons="yes"]`
+`[ordera_form title="" description="" product_id="" buttons="yes"]`
 
-Shows the form directly on a page (for example a quotation cart page) instead of in a popup. It submits the current cart and renders nothing while the cart is empty.
+Shows the form directly on a page instead of in a popup.
 
-* `buttons="no"` hides the submit buttons inside the form. Any `[ordera_button]` without a `product_id` on the same page then submits this form.
-* `channel` limits the form to one channel.
+* Without `product_id` it submits the current cart and shows "Your cart is empty." while the cart is empty.
+* With `product_id` it orders that product and works with an empty cart, for example on the front page.
+* `buttons="no"` hides the submit button inside the form. Any `[ordera_button]` without a `product_id` on the same page then submits this form.
 
 == Message placeholders ==
 
@@ -87,6 +88,14 @@ Filters:
 * `ordera_locate_template` ( $path, $name )
 
 == Changelog ==
+
+= 1.2.0 =
+* One order button: a submission is sent to every enabled channel (email and WhatsApp) at once.
+* Added the general "Button label" setting, used when both channels are enabled.
+* Email is required only when Email is the sole enabled channel.
+* `[ordera_form]` accepts `product_id` and shows a notice for an empty cart.
+* Removed the `channel` attribute from both shortcodes.
+* Shortcode reference in WooCommerce → Settings → Ordera → Shortcodes and on the Ordera submissions page.
 
 = 1.1.0 =
 * Added the `[ordera_form]` shortcode for an inline form.

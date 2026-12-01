@@ -22,6 +22,34 @@ class Settings extends \WC_Settings_Page {
 		$this->label = __( 'Ordera', 'ordera' );
 
 		parent::__construct();
+
+		add_action( 'woocommerce_admin_field_ordera_shortcodes', array( $this, 'render_shortcodes_field' ) );
+	}
+
+	/**
+	 * Render the shortcode reference inside the settings table.
+	 *
+	 * @return void
+	 */
+	public function render_shortcodes_field() {
+		echo '<tr valign="top"><td colspan="2" style="padding-left:0;">';
+		\Ordera\Admin\Menu::render_shortcode_reference();
+		echo '</td></tr>';
+	}
+
+	/**
+	 * Output the settings, without a save button on the read-only shortcode section.
+	 *
+	 * @return void
+	 */
+	public function output() {
+		global $current_section, $hide_save_button;
+
+		if ( 'shortcodes' === $current_section ) {
+			$hide_save_button = true; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- WooCommerce settings flag.
+		}
+
+		parent::output();
 	}
 
 	/**
@@ -31,11 +59,12 @@ class Settings extends \WC_Settings_Page {
 	 */
 	protected function get_own_sections() {
 		return array(
-			''         => __( 'General', 'ordera' ),
-			'whatsapp' => __( 'WhatsApp', 'ordera' ),
-			'email'    => __( 'Email', 'ordera' ),
-			'form'     => __( 'Form', 'ordera' ),
-			'antispam' => __( 'Anti-spam', 'ordera' ),
+			''           => __( 'General', 'ordera' ),
+			'whatsapp'   => __( 'WhatsApp', 'ordera' ),
+			'email'      => __( 'Email', 'ordera' ),
+			'form'       => __( 'Form', 'ordera' ),
+			'antispam'   => __( 'Anti-spam', 'ordera' ),
+			'shortcodes' => __( 'Shortcodes', 'ordera' ),
 		);
 	}
 
@@ -51,7 +80,16 @@ class Settings extends \WC_Settings_Page {
 			array(
 				'title' => __( 'General', 'ordera' ),
 				'type'  => 'title',
+				'desc'  => __( 'Ordera shows one order button. A submission is saved, then sent to every enabled channel: the email is sent to the admin recipients and the customer is taken to WhatsApp. A channel that is not enabled receives nothing.', 'ordera' ),
 				'id'    => 'ordera_general',
+			),
+			array(
+				'title'    => __( 'Button label', 'ordera' ),
+				'desc'     => __( 'Used when WhatsApp and Email are both enabled. With one channel, that channel\'s own button label is used.', 'ordera' ),
+				'id'       => 'ordera_button_label',
+				'type'     => 'text',
+				'default'  => $defaults['button_label'],
+				'desc_tip' => true,
 			),
 			array(
 				'title'   => __( 'Checkout mode', 'ordera' ),
@@ -106,7 +144,7 @@ class Settings extends \WC_Settings_Page {
 			),
 			array(
 				'title'    => __( 'Thank-you page', 'ordera' ),
-				'desc'     => __( 'Used by the email channel. Leave empty to show the confirmation inside the form popup.', 'ordera' ),
+				'desc'     => __( 'Shown when WhatsApp is not enabled. Leave empty to show the confirmation inside the form.', 'ordera' ),
 				'id'       => 'ordera_thankyou_page_id',
 				'type'     => 'single_select_page',
 				'default'  => '',
@@ -275,7 +313,7 @@ class Settings extends \WC_Settings_Page {
 			array(
 				'title' => __( 'Form fields', 'ordera' ),
 				'type'  => 'title',
-				'desc'  => __( 'Name and phone are always required for WhatsApp. Email is always required for the email channel. Use the [ordera_form] shortcode to show the form directly on a page.', 'ordera' ),
+				'desc'  => __( 'Name and phone are always required while WhatsApp is enabled. Email is required only when Email is the sole enabled channel. See the Shortcodes section to show the form directly on a page.', 'ordera' ),
 				'id'    => 'ordera_form',
 			),
 		);
@@ -318,6 +356,31 @@ class Settings extends \WC_Settings_Page {
 		);
 
 		return $settings;
+	}
+
+	/**
+	 * Shortcodes reference, read only.
+	 *
+	 * @return array
+	 */
+	protected function get_settings_for_shortcodes_section() {
+		return array(
+			array(
+				'title' => __( 'Shortcodes', 'ordera' ),
+				'type'  => 'title',
+				'desc'  => __( 'Paste a shortcode into any page, post or page builder text block.', 'ordera' ),
+				'id'    => 'ordera_shortcodes',
+			),
+			array(
+				'type'      => 'ordera_shortcodes',
+				'id'        => 'ordera_shortcodes_list',
+				'is_option' => false,
+			),
+			array(
+				'type' => 'sectionend',
+				'id'   => 'ordera_shortcodes',
+			),
+		);
 	}
 
 	/**

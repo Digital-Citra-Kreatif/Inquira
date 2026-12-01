@@ -251,8 +251,13 @@ class Repository {
 		$params = array();
 
 		if ( ! empty( $args['channel'] ) ) {
-			$where[]  = 'channel = %s';
-			$params[] = (string) $args['channel'];
+			$channel  = (string) $args['channel'];
+			$like     = $wpdb->esc_like( $channel );
+			$where[]  = '( channel = %s OR channel LIKE %s OR channel LIKE %s OR channel LIKE %s )';
+			$params[] = $channel;
+			$params[] = $like . ',%';
+			$params[] = '%,' . $like;
+			$params[] = '%,' . $like . ',%';
 		}
 
 		if ( ! empty( $args['status'] ) ) {

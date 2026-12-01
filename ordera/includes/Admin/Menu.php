@@ -7,6 +7,7 @@
 
 namespace Ordera\Admin;
 
+use Ordera\Frontend\Shortcode;
 use Ordera\Submission\Repository;
 
 defined( 'ABSPATH' ) || exit;
@@ -172,6 +173,11 @@ class Menu {
 			<?php $this->render_notice(); ?>
 			<?php ( new Stats() )->render(); ?>
 
+			<details class="ordera-shortcodes">
+				<summary><?php esc_html_e( 'Shortcodes', 'ordera' ); ?></summary>
+				<?php self::render_shortcode_reference(); ?>
+			</details>
+
 			<form method="get" class="ordera-list-form">
 				<input type="hidden" name="page" value="ordera-submissions">
 				<?php if ( '' !== $filters['orderby'] ) : ?>
@@ -303,5 +309,31 @@ class Menu {
 		}
 
 		printf( '<div class="notice notice-success is-dismissible"><p>%s</p></div>', esc_html( $text ) );
+	}
+
+	/**
+	 * Render the shortcode reference table.
+	 *
+	 * @return void
+	 */
+	public static function render_shortcode_reference() {
+		?>
+		<table class="widefat striped ordera-shortcode-table">
+			<thead>
+				<tr>
+					<th scope="col"><?php esc_html_e( 'Shortcode', 'ordera' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Description', 'ordera' ); ?></th>
+				</tr>
+			</thead>
+			<tbody>
+				<?php foreach ( Shortcode::get_reference() as $row ) : ?>
+					<tr>
+						<td><input type="text" class="ordera-shortcode-code widefat code" value="<?php echo esc_attr( $row['shortcode'] ); ?>" readonly onfocus="this.select();"></td>
+						<td><?php echo esc_html( $row['description'] ); ?></td>
+					</tr>
+				<?php endforeach; ?>
+			</tbody>
+		</table>
+		<?php
 	}
 }

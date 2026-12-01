@@ -86,10 +86,6 @@ class Modal {
 				'selectOptions' => __( 'Please select the product options first.', 'ordera' ),
 				'required'      => __( 'Please fill in all required fields.', 'ordera' ),
 				'sending'       => __( 'Sending…', 'ordera' ),
-				'submit'        => array(
-					'whatsapp' => __( 'Continue to WhatsApp', 'ordera' ),
-					'email'    => __( 'Send order', 'ordera' ),
-				),
 				'redirecting'   => __( 'Opening WhatsApp…', 'ordera' ),
 				'redirectLink'  => __( 'Tap here if WhatsApp does not open', 'ordera' ),
 			),
@@ -107,30 +103,16 @@ class Modal {
 	}
 
 	/**
-	 * Get fields config.
+	 * Get the enabled form fields for all enabled channels combined.
 	 *
 	 * @return array
 	 */
 	public static function get_fields_config() {
 		$fields = array();
 
-		foreach ( array_keys( ordera_get_enabled_channels() ) as $channel_id ) {
-			foreach ( ordera_get_form_fields( $channel_id ) as $key => $field ) {
-				if ( empty( $field['enabled'] ) ) {
-					continue;
-				}
-
-				if ( ! isset( $fields[ $key ] ) ) {
-					$fields[ $key ]             = $field;
-					$fields[ $key ]['show']     = array();
-					$fields[ $key ]['required'] = array();
-				}
-
-				$fields[ $key ]['show'][] = $channel_id;
-
-				if ( ! empty( $field['required'] ) ) {
-					$fields[ $key ]['required'][] = $channel_id;
-				}
+		foreach ( ordera_get_form_fields( array_keys( ordera_get_enabled_channels() ) ) as $key => $field ) {
+			if ( ! empty( $field['enabled'] ) ) {
+				$fields[ $key ] = $field;
 			}
 		}
 
@@ -170,6 +152,7 @@ class Modal {
 		ordera_get_template(
 			'modal-form.php',
 			array(
+				'channel'   => ordera_get_primary_channel(),
 				'fields'    => self::get_fields_config(),
 				'values'    => self::get_prefill_values(),
 				'turnstile' => self::is_turnstile_active(),
