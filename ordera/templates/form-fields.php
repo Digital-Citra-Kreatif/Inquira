@@ -13,18 +13,18 @@ $ordera_prefix = isset( $args['id_prefix'] ) ? $args['id_prefix'] : 'ordera-fiel
 <div class="ordera-form-fields">
 	<?php foreach ( $args['fields'] as $ordera_key => $ordera_field ) : ?>
 		<?php
-		$ordera_id    = $ordera_prefix . '-' . $ordera_key;
-		$ordera_value = isset( $args['values'][ $ordera_key ] ) ? $args['values'][ $ordera_key ] : '';
+		$ordera_id       = $ordera_prefix . '-' . $ordera_key;
+		$ordera_value    = isset( $args['values'][ $ordera_key ] ) ? $args['values'][ $ordera_key ] : '';
+		$ordera_required = ! empty( $ordera_field['required'] );
 		?>
-		<div
-			class="ordera-field ordera-field-<?php echo esc_attr( $ordera_key ); ?>"
-			data-ordera-show="<?php echo esc_attr( implode( ' ', $ordera_field['show'] ) ); ?>"
-			data-ordera-required="<?php echo esc_attr( implode( ' ', $ordera_field['required'] ) ); ?>"
-		>
+		<div class="ordera-field ordera-field-<?php echo esc_attr( $ordera_key ); ?>">
 			<label class="ordera-label" for="<?php echo esc_attr( $ordera_id ); ?>">
 				<?php echo esc_html( $ordera_field['label'] ); ?>
-				<span class="ordera-required" aria-hidden="true" hidden>*</span>
-				<span class="ordera-optional" hidden><?php esc_html_e( '(optional)', 'ordera' ); ?></span>
+				<?php if ( $ordera_required ) : ?>
+					<span class="ordera-required" aria-hidden="true">*</span>
+				<?php else : ?>
+					<span class="ordera-optional"><?php esc_html_e( '(optional)', 'ordera' ); ?></span>
+				<?php endif; ?>
 			</label>
 			<?php if ( 'textarea' === $ordera_field['type'] ) : ?>
 				<textarea
@@ -34,6 +34,7 @@ $ordera_prefix = isset( $args['id_prefix'] ) ? $args['id_prefix'] : 'ordera-fiel
 					rows="3"
 					placeholder="<?php echo esc_attr( $ordera_field['placeholder'] ); ?>"
 					autocomplete="<?php echo esc_attr( $ordera_field['autocomplete'] ); ?>"
+					<?php echo $ordera_required ? 'required aria-required="true"' : ''; ?>
 				><?php echo esc_textarea( $ordera_value ); ?></textarea>
 			<?php else : ?>
 				<input
@@ -45,6 +46,7 @@ $ordera_prefix = isset( $args['id_prefix'] ) ? $args['id_prefix'] : 'ordera-fiel
 					placeholder="<?php echo esc_attr( $ordera_field['placeholder'] ); ?>"
 					autocomplete="<?php echo esc_attr( $ordera_field['autocomplete'] ); ?>"
 					<?php echo 'tel' === $ordera_field['type'] ? 'inputmode="tel"' : ''; ?>
+					<?php echo $ordera_required ? 'required aria-required="true"' : ''; ?>
 				>
 			<?php endif; ?>
 		</div>

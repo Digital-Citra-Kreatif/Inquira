@@ -231,3 +231,23 @@
 		overflow-x: auto;
 	}
 }
+
+/* Shortcode reference */
+.ordera-shortcodes {
+	margin: 0 0 16px;
+}
+
+.ordera-shortcodes summary {
+	margin: 0 0 8px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.ordera-shortcode-table {
+	max-width: 1100px;
+}
+
+.ordera-shortcode-code {
+	width: 100%;
+	min-width: 260px;
+}

@@ -33,7 +33,7 @@ Header lengkap `ordera.php`:
 ```
 Plugin Name:          Ordera
 Description:          Order cepat via WhatsApp dan Form Email untuk WooCommerce, dengan dashboard submission.
-Version:              1.1.0
+Version:              1.2.0
 Requires at least:    6.5
 Requires PHP:         7.4
 Requires Plugins:     woocommerce
@@ -41,6 +41,7 @@ WC requires at least: 8.0
 WC tested up to:      10.3
 Text Domain:          ordera
 Domain Path:          /languages
+Author:               PT Digital Citra Kreatif
 License:              GPL-2.0-or-later
 ```
 
@@ -112,8 +113,8 @@ Diatur lewat setting `ordera_checkout_mode`:
 **Form**
 - Per field (`name`, `phone`, `email`, `company`, `address`, `note`): tampil on/off, wajib on/off, label, placeholder
 - `company` default nonaktif
-- `name` dan `phone` selalu wajib untuk channel WhatsApp
-- `email` selalu wajib untuk channel Email
+- `name` dan `phone` selalu wajib selama channel WhatsApp aktif
+- `email` wajib hanya kalau Email satu-satunya channel aktif
 
 **Anti-spam**
 - Honeypot: selalu aktif
@@ -121,9 +122,12 @@ Diatur lewat setting `ordera_checkout_mode`:
 - Cloudflare Turnstile: on/off + site key + secret key
 
 ### 5.2 Frontend
-- Tombol dirender lewat hook WooCommerce sesuai penempatan, plus shortcode `[ordera_button channel="whatsapp|email" product_id=""]`
+- **Satu tombol, multi channel**: frontend hanya menampilkan satu tombol order. Satu submit disimpan sekali, lalu dikirim ke semua channel yang aktif (email ke admin + redirect ke WhatsApp). Channel yang tidak dicentang Enable tidak menerima apa pun. Kolom `channel` berisi daftar channel dipisah koma, mis. `whatsapp,email`
+- Label tombol: label channel itu sendiri kalau hanya satu channel aktif, atau setting General → Button label kalau keduanya aktif
+- Tombol dirender lewat hook WooCommerce sesuai penempatan, plus shortcode `[ordera_button product_id=""]`
 - Kalau dipakai di single product, produk + variasi + qty yang dipilih ikut dikirim (tanpa harus masuk cart)
-- Shortcode `[ordera_form title="" description="" channel="" buttons="yes|no"]`: form inline yang mengirim isi cart (misalnya halaman keranjang penawaran). Dengan `buttons="no"`, tombol `[ordera_button]` tanpa `product_id` di halaman yang sama menjadi tombol submit form ini
+- Shortcode `[ordera_form title="" description="" product_id="" buttons="yes|no"]`: form inline di halaman mana pun. Tanpa `product_id` mengirim isi cart (cart kosong menampilkan notice), dengan `product_id` mengirim satu produk dan tetap jalan saat cart kosong (mis. di halaman depan). Dengan `buttons="no"`, tombol `[ordera_button]` tanpa `product_id` di halaman yang sama menjadi tombol submit form ini
+- Daftar shortcode tampil di WooCommerce → Settings → Ordera → Shortcodes dan di halaman WooCommerce → Ordera
 - Modal form ringan: vanilla JS tanpa jQuery dependency, aksesibel (focus trap, ESC untuk tutup, ARIA)
 - Template bisa di-override dari theme di `yourtheme/ordera/`
 
@@ -155,7 +159,7 @@ Diatur lewat setting `ordera_checkout_mode`:
 | id | BIGINT UNSIGNED PK AI | |
 | order_id | BIGINT UNSIGNED NULL | index |
 | user_id | BIGINT UNSIGNED NULL | index |
-| channel | VARCHAR(20) | `whatsapp` / `email`, index |
+| channel | VARCHAR(20) | `whatsapp`, `email`, atau gabungan `whatsapp,email`, index |
 | status | VARCHAR(20) | default `new`, index |
 | name | VARCHAR(190) | |
 | phone | VARCHAR(30) | dinormalisasi ke `62xxx`, index |

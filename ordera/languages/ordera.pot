@@ -1,4 +1,4 @@
-# Copyright (C) Ordera
+# Copyright (C) 2026 PT Digital Citra Kreatif
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""

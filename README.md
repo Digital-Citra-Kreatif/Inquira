@@ -29,8 +29,10 @@ Folder `woocommerce.11.3.1/` (source WooCommerce untuk referensi API dan hook) s
 ## Fitur
 
 - Channel WhatsApp dan Email, bisa dinyalakan terpisah
-- Tombol di single product, cart, checkout, mini cart, dan shortcode `[ordera_button channel="whatsapp|email" product_id=""]`
-- Form inline lewat shortcode `[ordera_form]`, misalnya untuk halaman keranjang penawaran
+- **Satu tombol order**: sekali submit langsung dikirim ke semua channel yang aktif (email ke admin + buka WhatsApp). Channel yang Enable-nya tidak dicentang tidak menerima apa pun
+- Tombol di single product, cart, checkout, mini cart, dan shortcode `[ordera_button product_id=""]`
+- Form inline lewat shortcode `[ordera_form]` (isi cart) atau `[ordera_form product_id="123"]` (satu produk, bisa dipasang di halaman depan walau cart kosong)
+- Daftar shortcode ada di **WooCommerce → Settings → Ordera → Shortcodes** dan di halaman **WooCommerce → Ordera**
 - Field form bisa diatur: nama, WhatsApp, email, perusahaan/instansi, alamat, catatan (tampil, wajib, label, placeholder)
 - Submission selalu disimpan ke database **sebelum** redirect ke WhatsApp atau kirim email
 - Opsional membuat order WooCommerce dengan status custom `wc-ordera-pending`
@@ -130,4 +132,6 @@ Warna dan radius diatur lewat CSS custom properties, misalnya di CSS tema:
 
 ## Lisensi
 
-GPL-2.0-or-later
+Copyright (C) 2026 PT Digital Citra Kreatif
+
+GPL-2.0-or-later, lihat [LICENSE](LICENSE).

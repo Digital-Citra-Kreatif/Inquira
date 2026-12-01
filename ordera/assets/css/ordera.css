@@ -327,11 +327,6 @@ textarea.ordera-input {
 	width: 100%;
 }
 
-.ordera-modal[data-ordera-channel="whatsapp"] .ordera-submit {
-	background: var(--ordera-whatsapp);
-	color: var(--ordera-whatsapp-text);
-}
-
 /* Form result */
 .ordera-form-result {
 	outline: none;

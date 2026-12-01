@@ -67,16 +67,15 @@ class Handler {
 			$this->fail( __( 'Verification failed. Please try again.', 'ordera' ), 400, 'turnstile' );
 		}
 
-		$channel_id = isset( $raw['channel'] ) && is_string( $raw['channel'] ) ? sanitize_key( $raw['channel'] ) : '';
-		$channels   = ordera_get_enabled_channels();
+		$channels = ordera_get_enabled_channels();
 
-		if ( ! isset( $channels[ $channel_id ] ) ) {
+		if ( empty( $channels ) ) {
 			$this->fail( __( 'This order method is not available.', 'ordera' ), 400 );
 		}
 
-		$channel   = $channels[ $channel_id ];
-		$validator = new Validator();
-		$fields    = $validator->validate_fields( $raw, $channel_id );
+		$channel_ids = array_keys( $channels );
+		$validator   = new Validator();
+		$fields      = $validator->validate_fields( $raw, $channel_ids );
 
 		if ( is_wp_error( $fields ) ) {
 			$this->fail( $fields->get_error_message(), 422, $fields->get_error_code(), $fields->get_error_data() );
@@ -92,7 +91,7 @@ class Handler {
 		$data  = array_merge(
 			$fields,
 			array(
-				'channel'    => $channel_id,
+				'channel'    => implode( ',', $channel_ids ),
 				'user_id'    => get_current_user_id(),
 				'items'      => $items,
 				'total'      => array_sum( wp_list_pluck( $items, 'subtotal' ) ),
@@ -105,7 +104,9 @@ class Handler {
 			)
 		);
 
-		$data = $channel->prepare( $data );
+		foreach ( $channels as $channel ) {
+			$data = $channel->prepare( $data );
+		}
 
 		/**
 		 * Before submission action.
@@ -154,13 +155,33 @@ class Handler {
 			}
 		}
 
-		$response = $channel->dispatch( $submission );
+		$response = $this->dispatch( $channels, $submission );
 
 		if ( empty( $raw['product_id'] ) && ordera_is_enabled( 'clear_cart' ) && WC()->cart ) {
 			WC()->cart->empty_cart();
 		}
 
 		wp_send_json_success( array_merge( array( 'submission_id' => $submission_id ), $response ) );
+	}
+
+	/**
+	 * Run every enabled channel for one submission.
+	 *
+	 * Channels earlier in the list win on conflicting keys, so the WhatsApp
+	 * redirect takes priority over the email thank-you response.
+	 *
+	 * @param \Ordera\Channel\ChannelInterface[] $channels   Enabled channels.
+	 * @param object                              $submission Submission.
+	 * @return array
+	 */
+	private function dispatch( array $channels, $submission ) {
+		$response = array();
+
+		foreach ( $channels as $channel ) {
+			$response = array_merge( (array) $channel->dispatch( $submission ), $response );
+		}
+
+		return $response;
 	}
 
 	/**

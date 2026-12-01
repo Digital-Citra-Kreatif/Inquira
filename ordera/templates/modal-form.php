@@ -7,6 +7,8 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+
+$ordera_channel = isset( $args['channel'] ) ? (string) $args['channel'] : '';
 ?>
 <div class="ordera-modal" id="ordera-modal" hidden>
 	<div class="ordera-modal-overlay" data-ordera-close></div>
@@ -21,8 +23,16 @@ defined( 'ABSPATH' ) || exit;
 			<form class="ordera-form" novalidate>
 				<?php ordera_get_template( 'form-fields.php', array_merge( $args, array( 'id_prefix' => 'ordera-modal-field' ) ) ); ?>
 
-				<button type="submit" class="ordera-button ordera-submit">
-					<span class="ordera-button-label"><?php esc_html_e( 'Send order', 'ordera' ); ?></span>
+				<button type="submit" class="ordera-button ordera-button-<?php echo esc_attr( $ordera_channel ); ?> ordera-submit">
+					<span class="ordera-button-label">
+						<?php
+						if ( 'whatsapp' === $ordera_channel ) {
+							esc_html_e( 'Continue to WhatsApp', 'ordera' );
+						} else {
+							esc_html_e( 'Send order', 'ordera' );
+						}
+						?>
+					</span>
 				</button>
 			</form>
 			<div class="ordera-form-result" tabindex="-1" hidden></div>
