@@ -1,0 +1,451 @@
+/* Design tokens */
+.inquira-buttons,
+.inquira-modal,
+.inquira-inline,
+.inquira-thanks {
+	--inquira-primary: #1f2937;
+	--inquira-primary-text: #ffffff;
+	--inquira-whatsapp: #0e7a5f;
+	--inquira-whatsapp-text: #ffffff;
+	--inquira-surface: #ffffff;
+	--inquira-text: #1f2937;
+	--inquira-muted: #5b6472;
+	--inquira-border: #c9ced6;
+	--inquira-error: #b3261e;
+	--inquira-overlay: rgba(17, 24, 39, 0.6);
+	--inquira-radius: 8px;
+	--inquira-button-radius: var(--inquira-radius);
+	--inquira-input-radius: var(--inquira-radius);
+	--inquira-input-bg: var(--inquira-surface);
+	--inquira-input-border: var(--inquira-border);
+	--inquira-placeholder: #6b7280;
+	--inquira-gap: 12px;
+}
+
+/* Button group */
+.inquira-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--inquira-gap);
+	width: 100%;
+	margin: var(--inquira-gap) 0;
+	clear: both;
+}
+
+/* Base button */
+.inquira-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	flex: 1 1 auto;
+	box-sizing: border-box;
+	min-height: 44px;
+	padding: 10px 18px;
+	border: 1px solid transparent;
+	border-radius: var(--inquira-button-radius);
+	background: var(--inquira-primary);
+	color: var(--inquira-primary-text);
+	font: inherit;
+	font-weight: 600;
+	line-height: 1.3;
+	text-align: center;
+	text-decoration: none;
+	cursor: pointer;
+	transition: opacity 0.15s ease;
+}
+
+.inquira-button:hover {
+	opacity: 0.9;
+}
+
+.inquira-button:focus-visible {
+	outline: 2px solid var(--inquira-text);
+	outline-offset: 2px;
+}
+
+.inquira-button[disabled] {
+	opacity: 0.6;
+	cursor: progress;
+}
+
+/* WhatsApp button */
+.inquira-button-whatsapp {
+	background: var(--inquira-whatsapp);
+	color: var(--inquira-whatsapp-text);
+}
+
+.inquira-button-icon {
+	display: inline-flex;
+	flex: 0 0 auto;
+}
+
+/* Button notice */
+.inquira-notice {
+	flex: 1 1 100%;
+	margin: 0;
+	color: var(--inquira-error);
+	font-size: 0.9em;
+}
+
+.inquira-notice[hidden] {
+	display: none;
+}
+
+/* Replace mode */
+.inquira-replace-checkout .wc-block-cart__submit {
+	display: none;
+}
+
+/* Modal shell */
+.inquira-modal-open {
+	overflow: hidden;
+}
+
+.inquira-modal {
+	position: fixed;
+	inset: 0;
+	z-index: 999999;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 24px;
+	color: var(--inquira-text);
+}
+
+.inquira-modal[hidden] {
+	display: none;
+}
+
+.inquira-modal-overlay {
+	position: absolute;
+	inset: 0;
+	background: var(--inquira-overlay);
+}
+
+.inquira-modal-dialog {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	max-width: 480px;
+	max-height: 100%;
+	border-radius: var(--inquira-radius);
+	background: var(--inquira-surface);
+	box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+	outline: none;
+}
+
+/* Modal header */
+.inquira-modal-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--inquira-gap);
+	padding: 16px 20px;
+	border-bottom: 1px solid var(--inquira-border);
+}
+
+.inquira-modal-title {
+	margin: 0;
+	padding: 0;
+	color: var(--inquira-text);
+	font-size: 18px;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.inquira-modal-close {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	margin: -8px -12px -8px 0;
+	padding: 0;
+	border: 0;
+	border-radius: var(--inquira-radius);
+	background: transparent;
+	color: var(--inquira-muted);
+	font-size: 28px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.inquira-modal-close:hover {
+	color: var(--inquira-text);
+}
+
+.inquira-modal-close:focus-visible {
+	outline: 2px solid var(--inquira-text);
+	outline-offset: -2px;
+}
+
+/* Modal body */
+.inquira-modal-body {
+	padding: 20px;
+	overflow-y: auto;
+	-webkit-overflow-scrolling: touch;
+}
+
+/* Inline form */
+.inquira-inline {
+	color: var(--inquira-text);
+}
+
+.inquira-inline-title {
+	margin: 0 0 4px;
+	font-size: 20px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.inquira-inline-description {
+	margin: 0 0 20px;
+	color: var(--inquira-muted);
+	font-size: 14px;
+}
+
+/* Form layout */
+.inquira-form {
+	margin: 0;
+}
+
+.inquira-form[hidden] {
+	display: none;
+}
+
+.inquira-form-fields {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	column-gap: 16px;
+}
+
+.inquira-field {
+	grid-column: 1 / -1;
+	margin: 0 0 14px;
+}
+
+.inquira-field[hidden] {
+	display: none;
+}
+
+/* Field label */
+.inquira-label {
+	display: block;
+	margin: 0 0 6px;
+	color: var(--inquira-text);
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.inquira-required {
+	color: var(--inquira-error);
+}
+
+.inquira-required[hidden] {
+	display: none;
+}
+
+.inquira-optional {
+	color: var(--inquira-muted);
+	font-weight: 400;
+}
+
+.inquira-optional[hidden] {
+	display: none;
+}
+
+/* Field input */
+.inquira-input {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 44px;
+	margin: 0;
+	padding: 10px 12px;
+	border: 1px solid var(--inquira-input-border);
+	border-radius: var(--inquira-input-radius);
+	background: var(--inquira-input-bg);
+	color: var(--inquira-text);
+	font: inherit;
+	font-size: 16px;
+	line-height: 1.4;
+}
+
+textarea.inquira-input {
+	border-radius: var(--inquira-textarea-radius, var(--inquira-input-radius));
+}
+
+.inquira-input::placeholder {
+	color: var(--inquira-placeholder);
+	opacity: 1;
+}
+
+.inquira-input:focus {
+	border-color: var(--inquira-text);
+	outline: 2px solid var(--inquira-text);
+	outline-offset: 0;
+}
+
+.inquira-input[aria-invalid="true"] {
+	border-color: var(--inquira-error);
+}
+
+/* Honeypot trap */
+.inquira-field-trap {
+	position: absolute;
+	left: -9999px;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+}
+
+.inquira-turnstile {
+	margin: 0 0 14px;
+}
+
+/* Form message */
+.inquira-form-message {
+	margin: 0 0 14px;
+	color: var(--inquira-error);
+	font-size: 14px;
+}
+
+.inquira-form-message[hidden] {
+	display: none;
+}
+
+/* Form actions */
+.inquira-form-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--inquira-gap);
+}
+
+.inquira-modal .inquira-submit {
+	width: 100%;
+}
+
+/* Form result */
+.inquira-form-result {
+	outline: none;
+}
+
+.inquira-form-result[hidden] {
+	display: none;
+}
+
+.inquira-redirect-text {
+	margin: 0 0 14px;
+}
+
+/* Thank you */
+.inquira-thanks {
+	margin: 0 0 24px;
+	color: var(--inquira-text);
+}
+
+.inquira-thanks-title {
+	margin: 0 0 8px;
+	font-size: 18px;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.inquira-thanks-text {
+	margin: 0 0 16px;
+}
+
+.inquira-thanks-items {
+	margin: 0;
+	padding: 0;
+	border-top: 1px solid var(--inquira-border);
+	list-style: none;
+}
+
+.inquira-thanks-item {
+	display: flex;
+	justify-content: space-between;
+	gap: var(--inquira-gap);
+	margin: 0;
+	padding: 10px 0;
+	border-bottom: 1px solid var(--inquira-border);
+}
+
+.inquira-thanks-item-total {
+	flex: 0 0 auto;
+	text-align: right;
+}
+
+.inquira-thanks-total {
+	font-weight: 700;
+}
+
+/* Desktop */
+@media (min-width: 922px) {
+
+	.inquira-buttons-cart .inquira-button,
+	.inquira-buttons-checkout .inquira-button,
+	.inquira-buttons-mini-cart .inquira-button {
+		flex: 1 1 100%;
+	}
+
+	.inquira-inline .inquira-field-name,
+	.inquira-inline .inquira-field-phone {
+		grid-column: auto;
+	}
+}
+
+/* Tablet */
+@media (min-width: 545px) and (max-width: 921px) {
+
+	.inquira-modal {
+		padding: 20px;
+	}
+
+	.inquira-modal-dialog {
+		max-width: 520px;
+	}
+
+	.inquira-inline .inquira-field-name,
+	.inquira-inline .inquira-field-phone {
+		grid-column: auto;
+	}
+}
+
+/* Mobile */
+@media (max-width: 544px) {
+
+	.inquira-button {
+		flex: 1 1 100%;
+	}
+
+	.inquira-modal {
+		align-items: flex-end;
+		padding: 0;
+	}
+
+	.inquira-modal-dialog {
+		max-width: none;
+		max-height: 92%;
+		border-radius: var(--inquira-radius) var(--inquira-radius) 0 0;
+	}
+
+	.inquira-modal-header {
+		padding: 14px 16px;
+	}
+
+	.inquira-modal-body {
+		padding: 16px;
+		padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+	}
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+
+	.inquira-button {
+		transition: none;
+	}
+}

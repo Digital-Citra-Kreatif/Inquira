@@ -1,35 +1,35 @@
 <?php
 /**
- * Ordera unit tests.
+ * Inquira unit tests.
  */
 
 require __DIR__ . '/bootstrap.php';
 
-use Ordera\Admin\Export;
-use Ordera\Admin\Stats;
-use Ordera\Channel\WhatsApp;
-use Ordera\Submission\Handler;
-use Ordera\Submission\RateLimiter;
-use Ordera\Submission\Repository;
-use Ordera\Submission\Validator;
-use Ordera\Woo\CheckoutMode;
-use Ordera\Woo\OrderBridge;
-use Ordera\Woo\OrderStatus;
+use Inquira\Admin\Export;
+use Inquira\Admin\Stats;
+use Inquira\Channel\WhatsApp;
+use Inquira\Submission\Handler;
+use Inquira\Submission\RateLimiter;
+use Inquira\Submission\Repository;
+use Inquira\Submission\Validator;
+use Inquira\Woo\CheckoutMode;
+use Inquira\Woo\OrderBridge;
+use Inquira\Woo\OrderStatus;
 
-$GLOBALS['ordera_results'] = array(
+$GLOBALS['inquira_results'] = array(
 	'pass' => 0,
 	'fail' => array(),
 );
 
 function test( $name, callable $fn ) {
-	ordera_test_reset();
+	inquira_test_reset();
 
 	try {
 		$fn();
-		++$GLOBALS['ordera_results']['pass'];
+		++$GLOBALS['inquira_results']['pass'];
 		echo "  ok    {$name}\n";
 	} catch ( Throwable $e ) {
-		$GLOBALS['ordera_results']['fail'][] = $name;
+		$GLOBALS['inquira_results']['fail'][] = $name;
 		echo "  FAIL  {$name}\n        " . get_class( $e ) . ': ' . $e->getMessage() . ' (' . basename( $e->getFile() ) . ':' . $e->getLine() . ")\n";
 	}
 }
@@ -51,13 +51,13 @@ function contains( $needle, $haystack, $label = '' ) {
 }
 
 function option( $key, $value ) {
-	$GLOBALS['ordera_test_options'][ 'ordera_' . $key ] = $value;
+	$GLOBALS['inquira_test_options'][ 'inquira_' . $key ] = $value;
 }
 
 function product( array $props ) {
 	$product = new WC_Product( $props );
 
-	$GLOBALS['ordera_test_products'][ $product->get_id() ] = $product;
+	$GLOBALS['inquira_test_products'][ $product->get_id() ] = $product;
 
 	return $product;
 }
@@ -72,15 +72,15 @@ function submit( array $post ) {
 		array(
 			'nonce'        => 'nonce123',
 			'channel'      => 'whatsapp',
-			'ordera_name'  => 'Budi Santoso',
-			'ordera_phone' => '0812 3456 7890',
+			'inquira_name'  => 'Budi Santoso',
+			'inquira_phone' => '0812 3456 7890',
 		),
 		$post
 	);
 
 	try {
 		( new Handler() )->handle();
-	} catch ( Ordera_Test_Response $response ) {
+	} catch ( Inquira_Test_Response $response ) {
 		return $response;
 	}
 
@@ -88,7 +88,7 @@ function submit( array $post ) {
 }
 
 function row_count( $table = 'submissions' ) {
-	return (int) $GLOBALS['wpdb']->pdo->query( 'SELECT COUNT(*) FROM wp_ordera_' . $table )->fetchColumn();
+	return (int) $GLOBALS['wpdb']->pdo->query( 'SELECT COUNT(*) FROM wp_inquira_' . $table )->fetchColumn();
 }
 
 function sample_data( array $overrides = array() ) {
@@ -130,7 +130,7 @@ function action_names() {
 		function ( $entry ) {
 			return $entry[0];
 		},
-		$GLOBALS['ordera_test_actions']
+		$GLOBALS['inquira_test_actions']
 	);
 }
 
@@ -139,20 +139,20 @@ echo "\nHelpers\n";
 test(
 	'phone numbers are normalized to 62xxx',
 	function () {
-		same( '6281234567890', ordera_normalize_phone( '0812-3456-7890' ) );
-		same( '6281234567890', ordera_normalize_phone( '+62 812 3456 7890' ) );
-		same( '6281234567890', ordera_normalize_phone( '6281234567890' ) );
-		same( '6281234567890', ordera_normalize_phone( '81234567890' ) );
+		same( '6281234567890', inquira_normalize_phone( '0812-3456-7890' ) );
+		same( '6281234567890', inquira_normalize_phone( '+62 812 3456 7890' ) );
+		same( '6281234567890', inquira_normalize_phone( '6281234567890' ) );
+		same( '6281234567890', inquira_normalize_phone( '81234567890' ) );
 	}
 );
 
 test(
 	'implausible phone numbers are rejected',
 	function () {
-		same( '', ordera_normalize_phone( '' ) );
-		same( '', ordera_normalize_phone( 'abc' ) );
-		same( '', ordera_normalize_phone( '0812' ) );
-		same( '', ordera_normalize_phone( '08123456789012345678' ) );
+		same( '', inquira_normalize_phone( '' ) );
+		same( '', inquira_normalize_phone( 'abc' ) );
+		same( '', inquira_normalize_phone( '0812' ) );
+		same( '', inquira_normalize_phone( '08123456789012345678' ) );
 	}
 );
 
@@ -160,24 +160,24 @@ test(
 	'country code can be changed with a filter',
 	function () {
 		add_filter(
-			'ordera_phone_country_code',
+			'inquira_phone_country_code',
 			function () {
 				return '60';
 			}
 		);
-		same( '60123456789', ordera_normalize_phone( '0123456789' ) );
+		same( '60123456789', inquira_normalize_phone( '0123456789' ) );
 	}
 );
 
 test(
 	'settings fall back to defaults and empty labels use the default text',
 	function () {
-		same( 'alternative', ordera_get_setting( 'checkout_mode' ) );
-		same( false, ordera_is_enabled( 'whatsapp_enabled' ) );
+		same( 'alternative', inquira_get_setting( 'checkout_mode' ) );
+		same( false, inquira_is_enabled( 'whatsapp_enabled' ) );
 		option( 'whatsapp_label', '' );
-		same( 'Order via WhatsApp', ordera_get_setting( 'whatsapp_label' ) );
+		same( 'Order via WhatsApp', inquira_get_setting( 'whatsapp_label' ) );
 		option( 'whatsapp_label', 'Pesan via WA' );
-		same( 'Pesan via WA', ordera_get_setting( 'whatsapp_label' ) );
+		same( 'Pesan via WA', inquira_get_setting( 'whatsapp_label' ) );
 	}
 );
 
@@ -188,8 +188,8 @@ test(
 		option( 'field_phone_required', 'no' );
 		option( 'field_email_enabled', 'no' );
 
-		$whatsapp = ordera_get_form_fields( 'whatsapp' );
-		$email    = ordera_get_form_fields( 'email' );
+		$whatsapp = inquira_get_form_fields( 'whatsapp' );
+		$email    = inquira_get_form_fields( 'email' );
 
 		same( true, $whatsapp['name']['enabled'] );
 		same( true, $whatsapp['name']['required'] );
@@ -202,10 +202,10 @@ test(
 );
 
 test(
-	'ordera_form_fields filter cannot inject unknown fields',
+	'inquira_form_fields filter cannot inject unknown fields',
 	function () {
 		add_filter(
-			'ordera_form_fields',
+			'inquira_form_fields',
 			function ( $fields ) {
 				$fields['evil']          = array( 'enabled' => true );
 				$fields['note']['label'] = 'Catatan';
@@ -213,7 +213,7 @@ test(
 			}
 		);
 
-		$fields = ordera_get_form_fields();
+		$fields = inquira_get_form_fields();
 
 		ok( ! isset( $fields['evil'] ), 'unknown field removed' );
 		same( 'Catatan', $fields['note']['label'] );
@@ -225,7 +225,7 @@ test(
 	function () {
 		$repository = new Repository();
 		$submission = $repository->get( $repository->insert( sample_data( array( 'note' => '' ) ) ) );
-		$text       = ordera_replace_placeholders( '{site_name}|{submission_id}|{order_id}|{name}|{phone}|{note}|{total}|{items}', $submission );
+		$text       = inquira_replace_placeholders( '{site_name}|{submission_id}|{order_id}|{name}|{phone}|{note}|{total}|{items}', $submission );
 
 		contains( 'Toko & Co|1|-|Budi|6281234567890|-|', $text );
 		contains( 'IDR', $text );
@@ -238,20 +238,59 @@ test(
 	function () {
 		$repository = new Repository();
 		$submission = $repository->get( $repository->insert( sample_data() ) );
-		$text       = ordera_replace_placeholders( "{product_links}\n{submission_link}", $submission );
+		$text       = inquira_replace_placeholders( "{product_links}\n{submission_link}", $submission );
 
 		contains( '- Kopi: https://shop.test/?page_id=10', $text );
-		contains( 'page=ordera-submissions', $text );
+		contains( 'page=inquira-submissions', $text );
 		contains( 'action=view', $text );
 		contains( 'id=1', $text );
 	}
 );
 
 test(
+	'client IP ignores forged proxy headers unless a proxy is configured',
+	function () {
+		$_SERVER['HTTP_X_FORWARDED_FOR']  = '198.51.100.7';
+		$_SERVER['HTTP_CF_CONNECTING_IP'] = '198.51.100.8';
+
+		same( '203.0.113.10', inquira_get_client_ip(), 'default uses REMOTE_ADDR' );
+
+		option( 'ip_source', 'cloudflare' );
+		same( '198.51.100.8', inquira_get_client_ip() );
+
+		option( 'ip_source', 'x_forwarded_for' );
+		$_SERVER['HTTP_X_FORWARDED_FOR'] = '1.2.3.4, 198.51.100.9';
+		same( '198.51.100.9', inquira_get_client_ip(), 'last entry is the one the proxy added' );
+
+		$_SERVER['HTTP_X_FORWARDED_FOR'] = 'garbage';
+		same( '203.0.113.10', inquira_get_client_ip(), 'invalid header falls back to REMOTE_ADDR' );
+	}
+);
+
+test(
+	'long address and note are cut to their maximum length',
+	function () {
+		$fields = ( new Validator() )->validate_fields(
+			array(
+				'inquira_name'    => 'Budi',
+				'inquira_phone'   => '08123456789',
+				'inquira_address' => str_repeat( 'a', 5000 ),
+				'inquira_note'    => str_repeat( 'b', 5000 ),
+			),
+			'whatsapp'
+		);
+
+		same( 1000, strlen( $fields['address'] ) );
+		same( 2000, strlen( $fields['note'] ) );
+		contains( 'maxlength="2000"', inquira_get_template_html( 'form-fields.php', array( 'fields' => \Inquira\Frontend\Modal::get_fields_config(), 'values' => array() ) ) );
+	}
+);
+
+test(
 	'template helper blocks path traversal',
 	function () {
-		same( '', ordera_locate_template( '../ordera.php' ) );
-		ok( '' !== ordera_locate_template( 'button.php' ), 'real template found' );
+		same( '', inquira_locate_template( '../inquira.php' ) );
+		ok( '' !== inquira_locate_template( 'button.php' ), 'real template found' );
 	}
 );
 
@@ -271,17 +310,17 @@ test(
 		);
 
 		$submission = $repository->get( $repository->insert( $data ) );
-		$text       = ordera_replace_placeholders( "{company}|{item_count}|{total_qty}\n{items_plain}", $submission );
+		$text       = inquira_replace_placeholders( "{company}|{item_count}|{total_qty}\n{items_plain}", $submission );
 
 		same( "SMA Negeri 1|2|5\n- Kopi x 2\n- Binder (Color: Biru) x 3", $text );
-		same( '-', ordera_replace_placeholders( '{company}', $repository->get( $repository->insert( sample_data() ) ) ) );
+		same( '-', inquira_replace_placeholders( '{company}', $repository->get( $repository->insert( sample_data() ) ) ) );
 	}
 );
 
 test(
 	'company field is off by default and configurable',
 	function () {
-		$fields = ordera_get_form_fields( 'whatsapp' );
+		$fields = inquira_get_form_fields( 'whatsapp' );
 
 		same( array( 'name', 'phone', 'email', 'company', 'address', 'note' ), array_keys( $fields ) );
 		same( false, $fields['company']['enabled'] );
@@ -290,7 +329,7 @@ test(
 		option( 'field_company_label', 'Nama Perusahaan / Instansi' );
 		option( 'field_company_placeholder', 'Contoh: SMA Negeri 1 Tangerang' );
 
-		$fields = ordera_get_form_fields( 'whatsapp' );
+		$fields = inquira_get_form_fields( 'whatsapp' );
 
 		same( true, $fields['company']['enabled'] );
 		same( false, $fields['company']['required'] );
@@ -304,10 +343,10 @@ echo "\nValidator\n";
 test(
 	'required fields are enforced',
 	function () {
-		$result = ( new Validator() )->validate_fields( array( 'ordera_name' => 'Budi' ), 'whatsapp' );
+		$result = ( new Validator() )->validate_fields( array( 'inquira_name' => 'Budi' ), 'whatsapp' );
 
 		ok( is_wp_error( $result ), 'missing phone is an error' );
-		same( 'ordera_required', $result->get_error_code() );
+		same( 'inquira_required', $result->get_error_code() );
 		same( array( 'field' => 'phone' ), $result->get_error_data() );
 	}
 );
@@ -318,22 +357,22 @@ test(
 		$validator = new Validator();
 		$phone     = $validator->validate_fields(
 			array(
-				'ordera_name'  => 'Budi',
-				'ordera_phone' => '123',
+				'inquira_name'  => 'Budi',
+				'inquira_phone' => '123',
 			),
 			'whatsapp'
 		);
 		$email     = $validator->validate_fields(
 			array(
-				'ordera_name'  => 'Budi',
-				'ordera_phone' => '08123456789',
-				'ordera_email' => 'not-an-email',
+				'inquira_name'  => 'Budi',
+				'inquira_phone' => '08123456789',
+				'inquira_email' => 'not-an-email',
 			),
 			'email'
 		);
 
-		same( 'ordera_invalid_phone', $phone->get_error_code() );
-		same( 'ordera_invalid_email', $email->get_error_code() );
+		same( 'inquira_invalid_phone', $phone->get_error_code() );
+		same( 'inquira_invalid_email', $email->get_error_code() );
 	}
 );
 
@@ -344,11 +383,11 @@ test(
 
 		$clean = ( new Validator() )->validate_fields(
 			array(
-				'ordera_name'    => '<script>alert(1)</script>Budi',
-				'ordera_phone'   => '0812 3456 7890',
-				'ordera_address' => "Jl. Mawar\n<b>No 1</b>",
-				'ordera_note'    => 'should be ignored',
-				'ordera_email'   => array( 'not', 'scalar' ),
+				'inquira_name'    => '<script>alert(1)</script>Budi',
+				'inquira_phone'   => '0812 3456 7890',
+				'inquira_address' => "Jl. Mawar\n<b>No 1</b>",
+				'inquira_note'    => 'should be ignored',
+				'inquira_email'   => array( 'not', 'scalar' ),
 			),
 			'whatsapp'
 		);
@@ -463,13 +502,13 @@ test(
 
 		$validator = new Validator();
 
-		same( 'ordera_invalid_product', $validator->resolve_lines( array( 'product_id' => 999 ) )->get_error_code() );
-		same( 'ordera_invalid_product', $validator->resolve_lines( array( 'product_id' => 20 ) )->get_error_code() );
-		same( 'ordera_invalid_product', $validator->resolve_lines( array( 'product_id' => 21 ) )->get_error_code() );
-		same( 'ordera_not_purchasable', $validator->resolve_lines( array( 'product_id' => 22 ) )->get_error_code() );
-		same( 'ordera_out_of_stock', $validator->resolve_lines( array( 'product_id' => 23 ) )->get_error_code() );
+		same( 'inquira_invalid_product', $validator->resolve_lines( array( 'product_id' => 999 ) )->get_error_code() );
+		same( 'inquira_invalid_product', $validator->resolve_lines( array( 'product_id' => 20 ) )->get_error_code() );
+		same( 'inquira_invalid_product', $validator->resolve_lines( array( 'product_id' => 21 ) )->get_error_code() );
+		same( 'inquira_not_purchasable', $validator->resolve_lines( array( 'product_id' => 22 ) )->get_error_code() );
+		same( 'inquira_out_of_stock', $validator->resolve_lines( array( 'product_id' => 23 ) )->get_error_code() );
 		same(
-			'ordera_not_enough_stock',
+			'inquira_not_enough_stock',
 			$validator->resolve_lines(
 				array(
 					'product_id' => 24,
@@ -512,9 +551,9 @@ test(
 
 		$validator = new Validator();
 
-		same( 'ordera_missing_variation', $validator->resolve_lines( array( 'product_id' => 30 ) )->get_error_code() );
+		same( 'inquira_missing_variation', $validator->resolve_lines( array( 'product_id' => 30 ) )->get_error_code() );
 		same(
-			'ordera_missing_variation',
+			'inquira_missing_variation',
 			$validator->resolve_lines(
 				array(
 					'product_id'   => 30,
@@ -524,7 +563,7 @@ test(
 			'variation of another product'
 		);
 		same(
-			'ordera_missing_variation',
+			'inquira_missing_variation',
 			$validator->resolve_lines(
 				array(
 					'product_id'   => 30,
@@ -566,7 +605,7 @@ test(
 	function () {
 		$validator = new Validator();
 
-		same( 'ordera_empty_cart', $validator->resolve_lines( array() )->get_error_code() );
+		same( 'inquira_empty_cart', $validator->resolve_lines( array() )->get_error_code() );
 
 		WC()->cart->items = array(
 			array(
@@ -619,13 +658,13 @@ test(
 		$limiter->hit( '1.1.1.1' );
 		same( true, $limiter->is_limited( '1.1.1.1' ) );
 
-		foreach ( $GLOBALS['ordera_test_transients'] as $key => $state ) {
-			$GLOBALS['ordera_test_transients'][ $key ]['expires'] = time() - 1;
+		foreach ( $GLOBALS['inquira_test_transients'] as $key => $state ) {
+			$GLOBALS['inquira_test_transients'][ $key ]['expires'] = time() - 1;
 		}
 
 		same( false, $limiter->is_limited( '1.1.1.1' ) );
 		$limiter->hit( '1.1.1.1' );
-		same( 1, reset( $GLOBALS['ordera_test_transients'] )['count'], 'counter restarted' );
+		same( 1, reset( $GLOBALS['inquira_test_transients'] )['count'], 'counter restarted' );
 	}
 );
 
@@ -672,7 +711,7 @@ test(
 	function () {
 		option( 'whatsapp_mode', 'rotate' );
 		option( 'whatsapp_numbers', '08111111111' );
-		update_option( 'ordera_whatsapp_rotator_index', 7 );
+		update_option( 'inquira_whatsapp_rotator_index', 7 );
 
 		same( '628111111111', ( new WhatsApp() )->pick_number() );
 	}
@@ -691,13 +730,13 @@ test(
 		same( 'https://wa.me/628111111111?text=' . rawurlencode( "Halo Toko & Co\nBudi & co #1" ), $response['redirect'] );
 
 		add_filter(
-			'ordera_whatsapp_number',
+			'inquira_whatsapp_number',
 			function () {
 				return '+62 899-0000-000';
 			}
 		);
 		add_filter(
-			'ordera_whatsapp_message',
+			'inquira_whatsapp_message',
 			function ( $message, $sub ) {
 				return 'custom ' . $sub->id;
 			}
@@ -789,7 +828,7 @@ test(
 		same( '5', (string) $notes[0]->author_id );
 		contains( 'New', $notes[0]->content );
 		contains( 'Contacted', $notes[0]->content );
-		same( array( 'ordera_submission_status_changed', array( 1, 'new', 'contacted' ) ), end( $GLOBALS['ordera_test_actions'] ) );
+		same( array( 'inquira_submission_status_changed', array( 1, 'new', 'contacted' ) ), end( $GLOBALS['inquira_test_actions'] ) );
 	}
 );
 
@@ -883,8 +922,8 @@ test(
 			1,
 			$repository->query(
 				array(
-					'orderby' => 'id; DROP TABLE wp_ordera_submissions',
-					'order'   => 'ASC; DELETE FROM wp_ordera_submissions',
+					'orderby' => 'id; DROP TABLE wp_inquira_submissions',
+					'order'   => 'ASC; DELETE FROM wp_inquira_submissions',
 				)
 			)['total']
 		);
@@ -930,7 +969,7 @@ test(
 
 		foreach ( array( '2026-03-09 16:59:59', '2026-03-09 17:00:00', '2026-03-10 16:59:59', '2026-03-10 17:00:00' ) as $gmt ) {
 			$id = $repository->insert( sample_data() );
-			$pdo->exec( "UPDATE wp_ordera_submissions SET created_at = '{$gmt}' WHERE id = {$id}" );
+			$pdo->exec( "UPDATE wp_inquira_submissions SET created_at = '{$gmt}' WHERE id = {$id}" );
 		}
 
 		$day = $repository->query(
@@ -959,7 +998,7 @@ test(
 				'price' => 150000.0,
 			)
 		);
-		$GLOBALS['ordera_test_user_id'] = 9;
+		$GLOBALS['inquira_test_user_id'] = 9;
 
 		$response = submit(
 			array(
@@ -989,10 +1028,10 @@ test(
 		same( array( 'utm_source' => 'ig' ), $row->utm );
 		same( '203.0.113.10', $row->ip_address );
 		ok( $order instanceof WC_Order, 'order created' );
-		same( 'ordera-pending', $order->status );
-		same( 1, $order->meta['_ordera_submission_id'] );
-		same( 'whatsapp', $order->meta['_ordera_channel'] );
-		same( 'ordera', $order->args['created_via'] );
+		same( 'inquira-pending', $order->status );
+		same( 1, $order->meta['_inquira_submission_id'] );
+		same( 'whatsapp', $order->meta['_inquira_channel'] );
+		same( 'inquira', $order->args['created_via'] );
 		same( 9, $order->args['customer_id'] );
 		same( 'Budi', $order->props['billing_first_name'] );
 		same( 'Santoso', $order->props['billing_last_name'] );
@@ -1010,8 +1049,8 @@ test(
 
 		$names = action_names();
 
-		ok( array_search( 'ordera_before_submission_save', $names, true ) < array_search( 'ordera_submission_created', $names, true ), 'before_save first' );
-		ok( array_search( 'ordera_submission_created', $names, true ) < array_search( 'ordera_order_created', $names, true ), 'created before order' );
+		ok( array_search( 'inquira_before_submission_save', $names, true ) < array_search( 'inquira_submission_created', $names, true ), 'before_save first' );
+		ok( array_search( 'inquira_submission_created', $names, true ) < array_search( 'inquira_order_created', $names, true ), 'created before order' );
 	}
 );
 
@@ -1028,8 +1067,8 @@ test(
 		same( 500, $response->status );
 		ok( ! isset( $response->data['redirect'] ), 'no WhatsApp URL leaked' );
 		same( array(), WC_Order::$created, 'no order' );
-		ok( ! in_array( 'ordera_submission_created', action_names(), true ), 'no created action' );
-		same( array(), $GLOBALS['ordera_test_transients'], 'rate limit not consumed' );
+		ok( ! in_array( 'inquira_submission_created', action_names(), true ), 'no created action' );
+		same( array(), $GLOBALS['inquira_test_transients'], 'rate limit not consumed' );
 	}
 );
 
@@ -1039,14 +1078,14 @@ test(
 		enable_whatsapp();
 		product( array( 'id' => 10 ) );
 
-		$GLOBALS['ordera_test_nonce_ok'] = false;
+		$GLOBALS['inquira_test_nonce_ok'] = false;
 		$nonce                           = submit( array( 'product_id' => 10 ) );
-		$GLOBALS['ordera_test_nonce_ok'] = true;
+		$GLOBALS['inquira_test_nonce_ok'] = true;
 
 		$honeypot = submit(
 			array(
 				'product_id'     => 10,
-				'ordera_website' => 'http://spam',
+				'inquira_website' => 'http://spam',
 			)
 		);
 		option( 'whatsapp_enabled', 'no' );
@@ -1086,7 +1125,7 @@ test(
 		same( 'sales@shop.test', $sent[0]['to'] );
 		contains( 'via WhatsApp + Email', $sent[0]['message'] );
 		contains( 'https://wa.me/628111111111?text=', $response->data['redirect'], 'WhatsApp redirect wins over the thank-you page' );
-		same( 'whatsapp,email', $order->meta['_ordera_channel'] );
+		same( 'whatsapp,email', $order->meta['_inquira_channel'] );
 	}
 );
 
@@ -1099,7 +1138,7 @@ test(
 		$whatsapp = submit(
 			array(
 				'product_id'   => 10,
-				'ordera_email' => 'budi@example.com',
+				'inquira_email' => 'budi@example.com',
 			)
 		);
 
@@ -1113,14 +1152,14 @@ test(
 		$email = submit(
 			array(
 				'product_id'   => 10,
-				'ordera_email' => 'budi@example.com',
+				'inquira_email' => 'budi@example.com',
 			)
 		);
 
 		same( 'email', ( new Repository() )->get( 2 )->channel );
 		same( null, ( new Repository() )->get( 2 )->wa_target, 'WhatsApp disabled: no number picked' );
 		ok( ! isset( $email->data['redirect'] ), 'WhatsApp disabled: no wa.me redirect' );
-		contains( 'ordera-thanks', $email->data['html'] );
+		contains( 'inquira-thanks', $email->data['html'] );
 	}
 );
 
@@ -1155,7 +1194,7 @@ test(
 		$phone = submit(
 			array(
 				'product_id'   => 10,
-				'ordera_phone' => '12',
+				'inquira_phone' => '12',
 			)
 		);
 		$stock = submit(
@@ -1167,8 +1206,8 @@ test(
 		$cart  = submit( array() );
 
 		same( array( 422, 'phone' ), array( $phone->status, $phone->data['field'] ) );
-		same( array( 422, 'ordera_not_enough_stock' ), array( $stock->status, $stock->data['code'] ) );
-		same( array( 422, 'ordera_empty_cart' ), array( $cart->status, $cart->data['code'] ) );
+		same( array( 422, 'inquira_not_enough_stock' ), array( $stock->status, $stock->data['code'] ) );
+		same( array( 422, 'inquira_empty_cart' ), array( $cart->status, $cart->data['code'] ) );
 		same( 0, row_count() );
 	}
 );
@@ -1195,7 +1234,7 @@ test(
 			array(
 				'channel'      => 'email',
 				'product_id'   => 10,
-				'ordera_email' => 'budi@example.com',
+				'inquira_email' => 'budi@example.com',
 			)
 		);
 		$sent     = WC()->mailer()->sent;
@@ -1208,7 +1247,7 @@ test(
 		contains( '[Toko & Co] New order request #1 from Budi Santoso', $sent[0]['subject'] );
 		contains( 'Kopi &lt;b&gt;Susu&lt;/b&gt;', $sent[0]['message'], 'product name escaped in email' );
 		same( 'budi@example.com', $sent[1]['to'] );
-		contains( 'ordera-thanks', $response->data['html'] );
+		contains( 'inquira-thanks', $response->data['html'] );
 		contains( '#1', $response->data['html'] );
 		ok( ! isset( $response->data['redirect'] ), 'no redirect without a thank-you page' );
 		same( null, ( new Repository() )->get( 1 )->wa_target );
@@ -1227,14 +1266,14 @@ test(
 			array(
 				'channel'      => 'email',
 				'product_id'   => 10,
-				'ordera_email' => 'budi@example.com',
+				'inquira_email' => 'budi@example.com',
 			)
 		);
 
-		contains( 'ordera_thanks=1', $response->data['redirect'] );
-		contains( 'key=' . ordera_get_submission_key( 1 ), $response->data['redirect'] );
+		contains( 'inquira_thanks=1', $response->data['redirect'] );
+		contains( 'key=' . inquira_get_submission_key( 1 ), $response->data['redirect'] );
 		same( 1, count( WC()->mailer()->sent ), 'customer confirmation switched off' );
-		ok( ordera_get_submission_key( 1 ) !== ordera_get_submission_key( 2 ), 'key differs per submission' );
+		ok( inquira_get_submission_key( 1 ) !== inquira_get_submission_key( 2 ), 'key differs per submission' );
 	}
 );
 
@@ -1244,7 +1283,7 @@ test(
 		option( 'email_enabled', 'yes' );
 		product( array( 'id' => 10 ) );
 
-		submit( array( 'product_id' => 10, 'ordera_email' => 'budi@example.com' ) );
+		submit( array( 'product_id' => 10, 'inquira_email' => 'budi@example.com' ) );
 
 		contains( '<a href="https://shop.test/?page_id=10">', WC()->mailer()->sent[0]['message'] );
 	}
@@ -1255,21 +1294,21 @@ test(
 	function () {
 		option( 'email_recipients', 'sales@shop.test' );
 
-		$ok = ( new \Ordera\Channel\Email() )->send_test();
+		$ok = ( new \Inquira\Channel\Email() )->send_test();
 
 		same( true, $ok['sent'] );
 		same( 'sales@shop.test', $ok['to'] );
-		contains( 'Ordera test email', WC()->mailer()->sent[0]['subject'] );
+		contains( 'Inquira test email', WC()->mailer()->sent[0]['subject'] );
 		ok( false === strpos( WC()->mailer()->sent[0]['message'], 'View submission' ), 'no submission link in the test email' );
 
 		WC()->mailer()->fail = true;
-		$failed = ( new \Ordera\Channel\Email() )->send_test();
+		$failed = ( new \Inquira\Channel\Email() )->send_test();
 
 		same( false, $failed['sent'] );
 		same( 'SMTP Error: Could not authenticate.', $failed['error'] );
 
 		option( 'email_recipients', 'not-an-email' );
-		same( 'No valid admin recipient.', ( new \Ordera\Channel\Email() )->send_test()['error'] );
+		same( 'No valid admin recipient.', ( new \Inquira\Channel\Email() )->send_test()['error'] );
 	}
 );
 
@@ -1284,7 +1323,7 @@ test(
 			array(
 				'channel'      => 'email',
 				'product_id'   => 10,
-				'ordera_email' => 'budi@example.com',
+				'inquira_email' => 'budi@example.com',
 			)
 		);
 		$notes    = ( new Repository() )->get_notes( 1 );
@@ -1294,7 +1333,7 @@ test(
 		same( 2, count( $notes ) );
 		same( 'system', $notes[0]->type );
 		contains( 'Error: SMTP Error: Could not authenticate.', $notes[0]->content, 'mail error is recorded' );
-		same( array(), array_values( $GLOBALS['ordera_test_hooks']['wp_mail_failed'] ), 'error listener removed' );
+		same( array(), array_values( $GLOBALS['inquira_test_hooks']['wp_mail_failed'] ), 'error listener removed' );
 	}
 );
 
@@ -1326,7 +1365,7 @@ test(
 		same( array(), WC_Order::$created );
 
 		option( 'create_order', 'yes' );
-		add_filter( 'ordera_should_create_order', '__return_false_test' );
+		add_filter( 'inquira_should_create_order', '__return_false_test' );
 
 		submit( array( 'product_id' => 10 ) );
 		same( array(), WC_Order::$created );
@@ -1384,7 +1423,7 @@ test(
 
 		$missing = submit( array( 'product_id' => 10 ) );
 
-		$GLOBALS['ordera_test_http'] = array( 'success' => false );
+		$GLOBALS['inquira_test_http'] = array( 'success' => false );
 		$rejected                    = submit(
 			array(
 				'product_id'            => 10,
@@ -1392,7 +1431,7 @@ test(
 			)
 		);
 
-		$GLOBALS['ordera_test_http'] = array( 'success' => true );
+		$GLOBALS['inquira_test_http'] = array( 'success' => true );
 		$accepted                    = submit(
 			array(
 				'product_id'            => 10,
@@ -1417,7 +1456,7 @@ test(
 		submit(
 			array(
 				'product_id'     => 10,
-				'ordera_company' => '<b>SMA Negeri 1</b> Tangerang',
+				'inquira_company' => '<b>SMA Negeri 1</b> Tangerang',
 			)
 		);
 
@@ -1432,7 +1471,7 @@ test(
 		submit(
 			array(
 				'product_id'     => 10,
-				'ordera_company' => 'Ignored Corp',
+				'inquira_company' => 'Ignored Corp',
 			)
 		);
 		same( null, $repository->get( 2 )->company, 'disabled field is not stored' );
@@ -1454,18 +1493,18 @@ test(
 		$order      = wc_get_order( $repository->get( 1 )->order_id );
 
 		$repository->update_status( 1, 'converted' );
-		same( 'ordera-pending', $order->status, 'sync off by default' );
+		same( 'inquira-pending', $order->status, 'sync off by default' );
 
 		option( 'sync_converted', 'yes' );
 		$repository->update_status( 1, 'contacted' );
-		same( 'ordera-pending', $order->status, 'only converted triggers the sync' );
+		same( 'inquira-pending', $order->status, 'only converted triggers the sync' );
 		$repository->update_status( 1, 'converted' );
 		same( 'processing', $order->status );
 	}
 );
 
 test(
-	'an unknown initial order status falls back to ordera-pending',
+	'an unknown initial order status falls back to inquira-pending',
 	function () {
 		enable_whatsapp();
 		product( array( 'id' => 10 ) );
@@ -1473,7 +1512,7 @@ test(
 
 		option( 'order_status', 'wc-does-not-exist' );
 		submit( array( 'product_id' => 10 ) );
-		same( 'ordera-pending', wc_get_order( ( new Repository() )->get( 1 )->order_id )->status );
+		same( 'inquira-pending', wc_get_order( ( new Repository() )->get( 1 )->order_id )->status );
 
 		option( 'order_status', 'wc-processing' );
 		submit( array( 'product_id' => 10 ) );
@@ -1491,8 +1530,8 @@ test(
 			)
 		);
 
-		same( array( 'wc-pending', 'wc-ordera-pending', 'wc-processing' ), array_keys( $statuses ) );
-		same( array( 'wc-ordera-pending' ), array_keys( ( new OrderStatus() )->add_order_status( array() ) ), 'appended when pending is missing' );
+		same( array( 'wc-pending', 'wc-inquira-pending', 'wc-processing' ), array_keys( $statuses ) );
+		same( array( 'wc-inquira-pending' ), array_keys( ( new OrderStatus() )->add_order_status( array() ) ), 'appended when pending is missing' );
 	}
 );
 
@@ -1527,7 +1566,7 @@ test(
 
 		foreach ( $times as $index => $gmt ) {
 			$id = $repository->insert( sample_data( array( 'channel' => $index < 3 ? 'whatsapp' : 'email' ) ) );
-			$pdo->exec( "UPDATE wp_ordera_submissions SET created_at = '{$gmt}' WHERE id = {$id}" );
+			$pdo->exec( "UPDATE wp_inquira_submissions SET created_at = '{$gmt}' WHERE id = {$id}" );
 		}
 
 		$repository->update_status( 1, 'converted' );
@@ -1567,7 +1606,7 @@ test(
 			),
 			( new Stats() )->get_summary()['channels']
 		);
-		same( 'WhatsApp + Email', ordera_get_channel_label( 'whatsapp,email' ) );
+		same( 'WhatsApp + Email', inquira_get_channel_label( 'whatsapp,email' ) );
 	}
 );
 
@@ -1620,7 +1659,7 @@ echo "\nTemplates\n";
 test(
 	'button template escapes its data',
 	function () {
-		$html = ordera_get_template_html(
+		$html = inquira_get_template_html(
 			'button.php',
 			array(
 				'channel'    => 'whatsapp',
@@ -1630,8 +1669,8 @@ test(
 			)
 		);
 
-		contains( 'data-ordera-open="whatsapp"', $html );
-		contains( 'data-ordera-product="12"', $html );
+		contains( 'data-inquira-open="whatsapp"', $html );
+		contains( 'data-inquira-product="12"', $html );
 		contains( '&lt;img src=x onerror=alert(1)&gt;', $html );
 		ok( false === strpos( $html, '<script>' ), 'context attribute escaped' );
 		ok( false !== strpos( $html, 'type="button"' ), 'never submits the add-to-cart form' );
@@ -1646,11 +1685,11 @@ test(
 		option( 'email_enabled', 'yes' );
 		option( 'field_name_placeholder', 'Masukkan "nama" lengkap' );
 
-		$html = ordera_get_template_html(
+		$html = inquira_get_template_html(
 			'modal-form.php',
 			array(
-				'channel'   => ordera_get_primary_channel(),
-				'fields'    => \Ordera\Frontend\Modal::get_fields_config(),
+				'channel'   => inquira_get_primary_channel(),
+				'fields'    => \Inquira\Frontend\Modal::get_fields_config(),
 				'values'    => array( 'name' => '"><script>x</script>' ),
 				'turnstile' => true,
 			)
@@ -1658,17 +1697,17 @@ test(
 
 		contains( 'role="dialog"', $html );
 		contains( 'aria-modal="true"', $html );
-		contains( 'data-ordera-root="modal"', $html );
-		contains( 'name="ordera_website"', $html );
-		contains( 'class="ordera-turnstile"', $html );
-		contains( 'name="ordera_email"', $html );
+		contains( 'data-inquira-root="modal"', $html );
+		contains( 'name="inquira_website"', $html );
+		contains( 'class="inquira-turnstile"', $html );
+		contains( 'name="inquira_email"', $html );
 		contains( 'placeholder="Masukkan &quot;nama&quot; lengkap"', $html );
-		ok( 1 === preg_match( '/id="ordera-modal-field-phone"[^>]*required aria-required="true"/', $html ), 'phone required while WhatsApp is enabled' );
-		ok( 0 === preg_match( '/id="ordera-modal-field-email"[^>]*required/', $html ), 'email optional while WhatsApp is enabled' );
+		ok( 1 === preg_match( '/id="inquira-modal-field-phone"[^>]*required aria-required="true"/', $html ), 'phone required while WhatsApp is enabled' );
+		ok( 0 === preg_match( '/id="inquira-modal-field-email"[^>]*required/', $html ), 'email optional while WhatsApp is enabled' );
 		same( 1, substr_count( $html, 'type="submit"' ), 'one submit button' );
-		contains( 'ordera-button-whatsapp ordera-submit', $html );
+		contains( 'inquira-button-whatsapp inquira-submit', $html );
 		contains( 'Continue to WhatsApp', $html );
-		ok( false === strpos( $html, 'name="ordera_company"' ), 'company hidden while disabled' );
+		ok( false === strpos( $html, 'name="inquira_company"' ), 'company hidden while disabled' );
 		ok( false === strpos( $html, '<script>x</script>' ), 'prefilled value escaped' );
 		ok( 0 === preg_match( '/class="[^"]*(--|__|[A-Z])[^"]*"/', $html ), 'class names are kebab-case' );
 	}
@@ -1677,7 +1716,7 @@ test(
 test(
 	'inline form shortcode renders one submit button for the cart or a product',
 	function () {
-		$shortcode = new \Ordera\Frontend\Shortcode();
+		$shortcode = new \Inquira\Frontend\Shortcode();
 
 		enable_whatsapp();
 		option( 'email_enabled', 'yes' );
@@ -1695,13 +1734,13 @@ test(
 			)
 		);
 
-		contains( 'data-ordera-root="inline"', $html );
+		contains( 'data-inquira-root="inline"', $html );
 		contains( 'Informasi Pelanggan', $html );
-		contains( 'name="ordera_company"', $html );
+		contains( 'name="inquira_company"', $html );
 		contains( 'Kirim Pesanan', $html, 'both channels use the general label' );
 		same( 1, substr_count( $html, 'type="submit"' ), 'one submit button' );
-		ok( false === strpos( $html, 'data-ordera-product' ), 'cart form has no product' );
-		ok( false === strpos( $html, 'ordera-inline-field-name' ) || false === strpos( $html, 'id="ordera-modal-field-name"' ), 'inline IDs do not clash with the modal' );
+		ok( false === strpos( $html, 'data-inquira-product' ), 'cart form has no product' );
+		ok( false === strpos( $html, 'inquira-inline-field-name' ) || false === strpos( $html, 'id="inquira-modal-field-name"' ), 'inline IDs do not clash with the modal' );
 		ok( 0 === preg_match( '/class="[^"]*(--|__|[A-Z])[^"]*"/', $html ), 'class names are kebab-case' );
 
 		same( 0, substr_count( $shortcode->render_form( array( 'buttons' => 'no' ) ), 'type="submit"' ), 'buttons can be hidden' );
@@ -1711,7 +1750,7 @@ test(
 
 		$product = $shortcode->render_form( array( 'product_id' => 20 ) );
 
-		contains( 'data-ordera-product="20"', $product, 'product form works with an empty cart' );
+		contains( 'data-inquira-product="20"', $product, 'product form works with an empty cart' );
 		same( '', $shortcode->render_form( array( 'product_id' => 999 ) ), 'unknown product renders nothing' );
 
 		option( 'email_enabled', 'no' );
@@ -1729,14 +1768,14 @@ test(
 		enable_whatsapp();
 		option( 'email_enabled', 'yes' );
 
-		$html = \Ordera\Frontend\Buttons::render( 'cart' );
+		$html = \Inquira\Frontend\Buttons::render( 'cart' );
 
 		same( 1, substr_count( $html, '<button' ), 'single button' );
-		contains( 'data-ordera-open="whatsapp"', $html );
+		contains( 'data-inquira-open="whatsapp"', $html );
 		contains( 'Send Order', $html );
 
 		option( 'whatsapp_enabled', 'no' );
-		contains( 'ordera-button-email', \Ordera\Frontend\Buttons::render( 'cart' ) );
+		contains( 'inquira-button-email', \Inquira\Frontend\Buttons::render( 'cart' ) );
 	}
 );
 
@@ -1744,12 +1783,12 @@ test(
 	'shortcode reference lists the form and button shortcodes',
 	function () {
 		ob_start();
-		\Ordera\Admin\Menu::render_shortcode_reference();
+		\Inquira\Admin\Menu::render_shortcode_reference();
 		$html = ob_get_clean();
 
-		contains( '<code class="ordera-shortcode-code">[ordera_form]</code>', $html );
-		contains( '[ordera_form product_id=&quot;123&quot;]', $html );
-		contains( '<code class="ordera-shortcode-code">[ordera_button]</code>', $html );
+		contains( '<code class="inquira-shortcode-code">[inquira_form]</code>', $html );
+		contains( '[inquira_form product_id=&quot;123&quot;]', $html );
+		contains( '<code class="inquira-shortcode-code">[inquira_button]</code>', $html );
 	}
 );
 
@@ -1758,16 +1797,16 @@ test(
 	function () {
 		$bad = array();
 
-		foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( ORDERA_PATH, FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+		foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( INQUIRA_PATH, FilesystemIterator::SKIP_DOTS ) ) as $file ) {
 			$extension = strtolower( $file->getExtension() );
 			$content   = file_get_contents( $file->getPathname() );
 			$classes   = array();
 
 			if ( 'css' === $extension ) {
-				preg_match_all( '/\.(ordera[\w-]*)/', preg_replace( '#/\*.*?\*/#s', '', $content ), $matches );
+				preg_match_all( '/\.(inquira[\w-]*)/', preg_replace( '#/\*.*?\*/#s', '', $content ), $matches );
 				$classes = $matches[1];
 			} elseif ( in_array( $extension, array( 'php', 'js' ), true ) ) {
-				preg_match_all( '/ordera-[A-Za-z0-9_-]*/', $content, $matches );
+				preg_match_all( '/inquira-[A-Za-z0-9_-]*/', $content, $matches );
 				$classes = $matches[0];
 			}
 
@@ -1782,7 +1821,7 @@ test(
 	}
 );
 
-$results = $GLOBALS['ordera_results'];
+$results = $GLOBALS['inquira_results'];
 
 echo "\n" . $results['pass'] . ' passed, ' . count( $results['fail'] ) . " failed\n";
 

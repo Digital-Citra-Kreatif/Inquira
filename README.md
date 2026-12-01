@@ -1,8 +1,8 @@
-# Ordera
+# Inquira
 
 Plugin WooCommerce untuk menerima order cepat lewat **WhatsApp** dan **Email**, tanpa customer harus melewati checkout biasa. Setiap permintaan order disimpan dulu ke database, lalu diteruskan ke channel yang aktif, dan bisa dikelola dari dashboard sendiri di WP Admin.
 
-Ordera dibuat generik untuk dipakai lintas project klien. Nomor WhatsApp, email, teks, label, warna, dan template semuanya diatur lewat settings, filter, atau template override, tanpa mengubah kode plugin.
+Inquira dibuat generik untuk dipakai lintas project klien. Nomor WhatsApp, email, teks, label, warna, dan template semuanya diatur lewat settings, filter, atau template override, tanpa mengubah kode plugin.
 
 ## Cara kerja
 
@@ -39,10 +39,10 @@ Simpan submission ke database   ◄── selalu terjadi dulu, lead tidak pernah
 
 ## Instalasi
 
-1. Zip folder `ordera/` (isi zip harus berupa folder `ordera/` di level teratas).
+1. Zip folder `inquira/` (isi zip harus berupa folder `inquira/` di level teratas).
 2. WP Admin → **Plugins → Add New → Upload Plugin**, upload zip, lalu aktifkan. Untuk update, upload zip baru dan pilih **Replace current with uploaded**.
-3. Buka **WooCommerce → Settings → Ordera** dan atur seperti di bawah.
-4. Submission masuk ke **WooCommerce → Ordera**.
+3. Buka **WooCommerce → Settings → Inquira** dan atur seperti di bawah.
+4. Submission masuk ke **WooCommerce → Inquira**.
 
 ## Setup cepat
 
@@ -54,17 +54,17 @@ Simpan submission ke database   ◄── selalu terjadi dulu, lead tidak pernah
 
 ## Pengaturan
 
-Semua ada di **WooCommerce → Settings → Ordera**.
+Semua ada di **WooCommerce → Settings → Inquira**.
 
 ### General
 
 | Setting | Fungsi |
 |---|---|
 | Button label | Label tombol saat WhatsApp dan Email sama-sama aktif. Kalau hanya satu channel aktif, dipakai label channel tersebut. |
-| Checkout mode | `Alternative`: tombol Ordera tampil di samping checkout biasa. `Replace`: checkout bawaan disembunyikan, order hanya lewat Ordera. |
+| Checkout mode | `Alternative`: tombol Inquira tampil di samping checkout biasa. `Replace`: checkout bawaan disembunyikan, order hanya lewat Inquira. |
 | Button placement | Lokasi tombol otomatis: single product, cart, checkout, mini cart. Mendukung cart/checkout klasik maupun block. |
 | Create WooCommerce order | Buat order WooCommerce untuk setiap submission. |
-| Initial order status | Status awal order, default `Awaiting confirmation` (`wc-ordera-pending`). Stok baru berkurang saat order jadi Processing/Completed, bukan saat submission masuk. |
+| Initial order status | Status awal order, default `Awaiting confirmation` (`wc-inquira-pending`). Stok baru berkurang saat order jadi Processing/Completed, bukan saat submission masuk. |
 | Sync converted status | Saat submission ditandai *Converted*, order terkait otomatis jadi *Processing*. |
 | Empty cart after submit | Kosongkan cart setelah submit dari cart. |
 | Thank-you page | Halaman terima kasih kalau WhatsApp tidak aktif. Kosongkan untuk menampilkan pesan di dalam form. |
@@ -103,23 +103,25 @@ Aturan yang tidak bisa dimatikan:
 
 - **Honeypot**: selalu aktif.
 - **Rate limit**: maksimal N submission per IP dalam X menit (default 5 per 10 menit).
+- **Visitor IP source**: dari mana IP visitor dibaca untuk rate limit. Default **Direct connection** (`REMOTE_ADDR`), yang tidak bisa dipalsukan. Kalau situs di belakang **Cloudflare** atau reverse proxy, ganti ke opsi yang sesuai. Kalau tidak diganti, semua visitor terbaca dengan IP proxy yang sama dan bisa saling kena rate limit.
+- **Batas panjang input**: nama/email/perusahaan 190, nomor 30, alamat 1000, catatan 2000 karakter.
 - **Cloudflare Turnstile**: opsional, isi site key dan secret key.
 
 ### Shortcodes
 
-Tab ini berisi daftar shortcode yang siap disalin. Daftar yang sama juga ada di halaman **WooCommerce → Ordera**.
+Tab ini berisi daftar shortcode yang siap disalin. Daftar yang sama juga ada di halaman **WooCommerce → Inquira**.
 
 ## Shortcode
 
 | Shortcode | Fungsi |
 |---|---|
-| `[ordera_form]` | Form order langsung di halaman, mengirim isi cart. Kalau cart kosong, tampil "Your cart is empty." |
-| `[ordera_form product_id="123"]` | Form order untuk satu produk. Tetap tampil walau cart kosong, cocok untuk halaman depan atau landing page. |
-| `[ordera_form title="" description="" buttons="yes"]` | Judul dan deskripsi opsional di atas form. |
-| `[ordera_button]` | Tombol order yang membuka form popup untuk isi cart. |
-| `[ordera_button product_id="123"]` | Tombol order untuk satu produk. |
+| `[inquira_form]` | Form order langsung di halaman, mengirim isi cart. Kalau cart kosong, tampil "Your cart is empty." |
+| `[inquira_form product_id="123"]` | Form order untuk satu produk. Tetap tampil walau cart kosong, cocok untuk halaman depan atau landing page. |
+| `[inquira_form title="" description="" buttons="yes"]` | Judul dan deskripsi opsional di atas form. |
+| `[inquira_button]` | Tombol order yang membuka form popup untuk isi cart. |
+| `[inquira_button product_id="123"]` | Tombol order untuk satu produk. |
 
-Dengan `buttons="no"`, tombol submit di dalam form disembunyikan, dan setiap `[ordera_button]` tanpa `product_id` di halaman yang sama akan mengirim form tersebut. Ini berguna kalau tombol kirim diletakkan di kolom lain, misalnya di bawah ringkasan keranjang.
+Dengan `buttons="no"`, tombol submit di dalam form disembunyikan, dan setiap `[inquira_button]` tanpa `product_id` di halaman yang sama akan mengirim form tersebut. Ini berguna kalau tombol kirim diletakkan di kolom lain, misalnya di bawah ringkasan keranjang.
 
 ## Placeholder pesan
 
@@ -161,7 +163,7 @@ Ref: #{submission_id}
 
 ## Dashboard submission
 
-Menu **WooCommerce → Ordera**:
+Menu **WooCommerce → Inquira**:
 
 - Ringkasan: hari ini, 7 hari, 30 hari, jumlah per channel, conversion rate.
 - Daftar submission: filter channel, status, rentang tanggal, dan pencarian (nama, nomor, email).
@@ -172,26 +174,26 @@ Menu **WooCommerce → Ordera**:
 - Submission yang dikirim ke dua channel ditandai **WhatsApp + Email**.
 - Kalau email gagal terkirim, alasan error-nya dicatat sebagai catatan sistem di submission.
 
-Di halaman edit order WooCommerce ada metabox **Ordera** berisi channel dan link ke submission.
+Di halaman edit order WooCommerce ada metabox **Inquira** berisi channel dan link ke submission.
 
 ## Email
 
-- Email Ordera dikirim lewat mailer WooCommerce, jadi tampilannya (logo, warna, footer) mengikuti **WooCommerce → Settings → Emails**. Warna ungu bawaan diganti di sana.
+- Email Inquira dikirim lewat mailer WooCommerce, jadi tampilannya (logo, warna, footer) mengikuti **WooCommerce → Settings → Emails**. Warna ungu bawaan diganti di sana.
 - Supaya email sampai, pakai plugin SMTP seperti **WP Mail SMTP** atau **FluentSMTP**, dan samakan alamat **From** di WooCommerce dengan pengirim di plugin SMTP.
-- Di Gmail, email notifikasi sering masuk tab **Updates**. Buat filter `subject:"[Ordera]"` dengan **Categorize as: Primary** supaya masuk Inbox utama.
+- Di Gmail, email notifikasi sering masuk tab **Updates**. Buat filter `subject:"[Inquira]"` dengan **Categorize as: Primary** supaya masuk Inbox utama.
 - Kalau pengirim dan penerima memakai akun Gmail yang sama, emailnya hanya muncul di **Sent / All Mail**.
 
 ## Kustomisasi
 
 ### Template override
 
-Salin file dari `ordera/templates/` ke `tema-kamu/ordera/` (sebaiknya child theme), lalu edit salinannya. Ordera otomatis memakai versi di tema.
+Salin file dari `inquira/templates/` ke `tema-kamu/inquira/` (sebaiknya child theme), lalu edit salinannya. Inquira otomatis memakai versi di tema.
 
 | File | Isi |
 |---|---|
 | `button.php` | Tombol order |
 | `modal-form.php` | Form popup |
-| `inline-form.php` | Form dari shortcode `[ordera_form]` |
+| `inline-form.php` | Form dari shortcode `[inquira_form]` |
 | `form-fields.php` | Field form, dipakai popup dan inline |
 | `thank-you.php` | Pesan/halaman terima kasih |
 | `emails/admin-submission.php` | Email ke admin |
@@ -202,16 +204,16 @@ Salin file dari `ordera/templates/` ke `tema-kamu/ordera/` (sebaiknya child them
 Atur lewat CSS custom properties, misalnya di CSS tema:
 
 ```css
-.ordera-buttons,
-.ordera-modal,
-.ordera-inline {
-	--ordera-primary: #0b5fff;
-	--ordera-whatsapp: #0e7a5f;
-	--ordera-radius: 12px;
-	--ordera-button-radius: 999px;
-	--ordera-input-radius: 999px;
-	--ordera-input-bg: #f4f5f8;
-	--ordera-input-border: transparent;
+.inquira-buttons,
+.inquira-modal,
+.inquira-inline {
+	--inquira-primary: #0b5fff;
+	--inquira-whatsapp: #0e7a5f;
+	--inquira-radius: 12px;
+	--inquira-button-radius: 999px;
+	--inquira-input-radius: 999px;
+	--inquira-input-bg: #f4f5f8;
+	--inquira-input-border: transparent;
 }
 ```
 
@@ -221,24 +223,24 @@ Atur lewat CSS custom properties, misalnya di CSS tema:
 
 | Hook | Argumen | Kapan |
 |---|---|---|
-| `ordera_before_submission_save` | `$data` | Sebelum submission disimpan |
-| `ordera_submission_created` | `$submission_id, $data` | Setelah submission tersimpan |
-| `ordera_order_created` | `$order_id, $submission_id` | Setelah order WooCommerce dibuat |
-| `ordera_submission_status_changed` | `$submission_id, $old, $new` | Saat status submission berubah |
+| `inquira_before_submission_save` | `$data` | Sebelum submission disimpan |
+| `inquira_submission_created` | `$submission_id, $data` | Setelah submission tersimpan |
+| `inquira_order_created` | `$order_id, $submission_id` | Setelah order WooCommerce dibuat |
+| `inquira_submission_status_changed` | `$submission_id, $old, $new` | Saat status submission berubah |
 
 **Filters**
 
 | Hook | Argumen | Fungsi |
 |---|---|---|
-| `ordera_form_fields` | `$fields` | Ubah label, tipe, atau aturan field |
-| `ordera_whatsapp_message` | `$message, $submission` | Ubah isi pesan WhatsApp |
-| `ordera_whatsapp_number` | `$number, $submission` | Ganti nomor tujuan per submission |
-| `ordera_email_recipients` | `$recipients, $submission` | Ganti penerima email admin |
-| `ordera_should_create_order` | `$bool, $submission` | Matikan pembuatan order untuk kasus tertentu |
-| `ordera_button_html` | `$html, $channel, $context` | Ubah HTML tombol |
-| `ordera_phone_country_code` | `$code` | Kode negara normalisasi nomor, default `62` |
-| `ordera_client_ip` | `$ip` | Sumber IP untuk rate limit (mis. di belakang proxy) |
-| `ordera_locate_template` | `$path, $name` | Ganti lokasi template |
+| `inquira_form_fields` | `$fields` | Ubah label, tipe, atau aturan field |
+| `inquira_whatsapp_message` | `$message, $submission` | Ubah isi pesan WhatsApp |
+| `inquira_whatsapp_number` | `$number, $submission` | Ganti nomor tujuan per submission |
+| `inquira_email_recipients` | `$recipients, $submission` | Ganti penerima email admin |
+| `inquira_should_create_order` | `$bool, $submission` | Matikan pembuatan order untuk kasus tertentu |
+| `inquira_button_html` | `$html, $channel, $context` | Ubah HTML tombol |
+| `inquira_phone_country_code` | `$code` | Kode negara normalisasi nomor, default `62` |
+| `inquira_client_ip` | `$ip` | Sumber IP untuk rate limit (mis. di belakang proxy) |
+| `inquira_locate_template` | `$path, $name` | Ganti lokasi template |
 
 ## Keamanan dan privasi
 
@@ -251,7 +253,7 @@ Atur lewat CSS custom properties, misalnya di CSS tema:
 
 | Path | Isi |
 |---|---|
-| `ordera/` | Source plugin. Folder inilah yang di-zip dan diinstall ke `wp-content/plugins/`. |
+| `inquira/` | Source plugin. Folder inilah yang di-zip dan diinstall ke `wp-content/plugins/`. |
 | `tests/` | Unit test mandiri, tidak ikut di zip plugin. |
 | `PLAN.md` | Rencana pengembangan: scope, fitur, schema database, tahapan, checklist QA. |
 | `AGENT.md` | Aturan kerja untuk AI coding agent yang mengerjakan plugin ini. |
@@ -261,14 +263,14 @@ Folder `woocommerce.11.3.1/` (source WooCommerce untuk referensi API dan hook) s
 ### Struktur plugin
 
 ```
-ordera/
-├── ordera.php            bootstrap, autoload, cek WooCommerce
+inquira/
+├── inquira.php            bootstrap, autoload, cek WooCommerce
 ├── uninstall.php
 ├── includes/
 │   ├── Plugin.php        wiring semua modul
 │   ├── Installer.php     tabel via dbDelta
-│   ├── Settings.php      tab WooCommerce → Settings → Ordera
-│   ├── Helpers.php       fungsi global ordera_*
+│   ├── Settings.php      tab WooCommerce → Settings → Inquira
+│   ├── Helpers.php       fungsi global inquira_*
 │   ├── Submission/       Repository, Handler (AJAX), Validator, RateLimiter
 │   ├── Channel/          WhatsApp, Email
 │   ├── Woo/              OrderBridge, OrderStatus, CheckoutMode, OrderMetabox
@@ -277,7 +279,7 @@ ordera/
 │   └── Privacy.php
 ├── templates/            button, modal-form, inline-form, form-fields, thank-you, emails/
 ├── assets/               css + js (vanilla, tanpa jQuery)
-└── languages/ordera.pot
+└── languages/inquira.pot
 ```
 
 ### Testing
