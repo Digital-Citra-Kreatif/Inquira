@@ -24,6 +24,44 @@ class Settings extends \WC_Settings_Page {
 		parent::__construct();
 
 		add_action( 'woocommerce_admin_field_ordera_shortcodes', array( $this, 'render_shortcodes_field' ) );
+		add_action( 'woocommerce_admin_field_ordera_test_email', array( $this, 'render_test_email_field' ) );
+	}
+
+	/**
+	 * Render the test email button and the last test result.
+	 *
+	 * @return void
+	 */
+	public function render_test_email_field() {
+		$url    = wp_nonce_url( admin_url( 'admin-post.php?action=ordera_test_email' ), 'ordera_test_email' );
+		$key    = 'ordera_test_email_' . get_current_user_id();
+		$result = get_transient( $key );
+
+		delete_transient( $key );
+		?>
+		<tr valign="top">
+			<th scope="row" class="titledesc"><?php esc_html_e( 'Test email', 'ordera' ); ?></th>
+			<td class="forminp">
+				<a href="<?php echo esc_url( $url ); ?>" class="button"><?php esc_html_e( 'Send test email', 'ordera' ); ?></a>
+				<p class="description"><?php esc_html_e( 'Sends a sample admin notification to the saved admin recipients through the same path as a real submission. Save your changes first.', 'ordera' ); ?></p>
+				<?php if ( is_array( $result ) ) : ?>
+					<div class="notice inline <?php echo $result['sent'] ? 'notice-success' : 'notice-error'; ?>" style="margin:12px 0 0;">
+						<p>
+							<?php
+							if ( $result['sent'] ) {
+								/* translators: %s: recipients. */
+								echo esc_html( sprintf( __( 'WordPress handed the test email for %s to the mailer without errors. If it does not arrive, check Spam, All Mail and your SMTP plugin log.', 'ordera' ), $result['to'] ) );
+							} else {
+								/* translators: 1: recipients, 2: error message. */
+								echo esc_html( sprintf( __( 'The test email to %1$s could not be sent. Error: %2$s', 'ordera' ), $result['to'], '' !== $result['error'] ? $result['error'] : __( 'none reported by wp_mail', 'ordera' ) ) );
+							}
+							?>
+						</p>
+					</div>
+				<?php endif; ?>
+			</td>
+		</tr>
+		<?php
 	}
 
 	/**
@@ -215,7 +253,7 @@ class Settings extends \WC_Settings_Page {
 			),
 			array(
 				'title'   => __( 'Message template', 'ordera' ),
-				'desc'    => __( 'Placeholders: {site_name} {submission_id} {order_id} {name} {phone} {email} {company} {address} {note} {items} {items_plain} {item_count} {total_qty} {total}. Use {items_plain} for a product list without prices.', 'ordera' ),
+				'desc'    => __( 'Placeholders: {site_name} {submission_id} {order_id} {name} {phone} {email} {company} {address} {note} {items} {items_plain} {item_count} {total_qty} {total} {product_links} {submission_link}. Use {items_plain} for a product list without prices, {product_links} for a link to each product and {submission_link} for the submission page in WP Admin.', 'ordera' ),
 				'id'      => 'ordera_whatsapp_template',
 				'type'    => 'textarea',
 				'css'     => 'min-width:400px;height:220px;',
@@ -264,6 +302,11 @@ class Settings extends \WC_Settings_Page {
 				'css'      => 'min-width:400px;',
 				'default'  => $defaults['email_recipients'],
 				'desc_tip' => true,
+			),
+			array(
+				'type'      => 'ordera_test_email',
+				'id'        => 'ordera_test_email',
+				'is_option' => false,
 			),
 			array(
 				'title'   => __( 'Admin subject', 'ordera' ),

@@ -48,7 +48,10 @@ Shows the form directly on a page instead of in a popup.
 
 == Message placeholders ==
 
-`{site_name} {submission_id} {order_id} {name} {phone} {email} {company} {address} {note} {items} {items_plain} {item_count} {total_qty} {total}`
+`{site_name} {submission_id} {order_id} {name} {phone} {email} {company} {address} {note} {items} {items_plain} {item_count} {total_qty} {total} {product_links} {submission_link}`
+
+* `{product_links}`: one line per product with its URL.
+* `{submission_link}`: link to the submission in WP Admin.
 
 `{items_plain}` lists the products without prices, `{item_count}` is the number of lines and `{total_qty}` the total quantity. Use them for quotation requests where prices are not shown.
 
@@ -96,6 +99,8 @@ Filters:
 * `[ordera_form]` accepts `product_id` and shows a notice for an empty cart.
 * Removed the `channel` attribute from both shortcodes.
 * Shortcode reference in WooCommerce → Settings → Ordera → Shortcodes and on the Ordera submissions page.
+* Added the `{product_links}` and `{submission_link}` placeholders; product names in the admin email link to the product.
+* Added a "Send test email" button under Settings → Ordera → Email, and the mail error is saved in the submission note when an email fails.
 
 = 1.1.0 =
 * Added the `[ordera_form]` shortcode for an inline form.

@@ -443,6 +443,39 @@ function ordera_format_items_text( $items, $currency = '', $with_prices = true )
 }
 
 /**
+ * Get the public URL of an item's product.
+ *
+ * @param array $item Item snapshot.
+ * @return string Empty when the product no longer exists.
+ */
+function ordera_get_item_url( $item ) {
+	$product_id = isset( $item['product_id'] ) ? absint( $item['product_id'] ) : 0;
+	$url        = $product_id ? get_permalink( $product_id ) : '';
+
+	return $url ? (string) $url : '';
+}
+
+/**
+ * Format product links text, one product per line.
+ *
+ * @param array $items Items.
+ * @return string
+ */
+function ordera_format_product_links( $items ) {
+	$lines = array();
+
+	foreach ( (array) $items as $item ) {
+		$url = ordera_get_item_url( $item );
+
+		if ( '' !== $url ) {
+			$lines[] = sprintf( '- %1$s: %2$s', isset( $item['name'] ) ? $item['name'] : '', $url );
+		}
+	}
+
+	return implode( "\n", $lines );
+}
+
+/**
  * Replace placeholders.
  *
  * @param string $text       Text.
@@ -451,20 +484,27 @@ function ordera_format_items_text( $items, $currency = '', $with_prices = true )
  */
 function ordera_replace_placeholders( $text, $submission ) {
 	$map = array(
-		'{site_name}'     => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
-		'{submission_id}' => (string) $submission->id,
-		'{order_id}'      => $submission->order_id ? (string) $submission->order_id : '-',
-		'{name}'          => (string) $submission->name,
-		'{phone}'         => (string) $submission->phone,
-		'{email}'         => $submission->email ? (string) $submission->email : '-',
-		'{company}'       => ! empty( $submission->company ) ? (string) $submission->company : '-',
-		'{address}'       => $submission->address ? (string) $submission->address : '-',
-		'{note}'          => $submission->note ? (string) $submission->note : '-',
-		'{items}'         => ordera_format_items_text( $submission->items, $submission->currency ),
-		'{items_plain}'   => ordera_format_items_text( $submission->items, $submission->currency, false ),
-		'{item_count}'    => (string) count( (array) $submission->items ),
-		'{total_qty}'     => (string) ( array_sum( wp_list_pluck( (array) $submission->items, 'qty' ) ) + 0 ),
-		'{total}'         => ordera_format_price_text( $submission->total, $submission->currency ),
+		'{site_name}'       => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
+		'{submission_id}'   => (string) $submission->id,
+		'{order_id}'        => $submission->order_id ? (string) $submission->order_id : '-',
+		'{name}'            => (string) $submission->name,
+		'{phone}'           => (string) $submission->phone,
+		'{email}'           => $submission->email ? (string) $submission->email : '-',
+		'{company}'         => ! empty( $submission->company ) ? (string) $submission->company : '-',
+		'{address}'         => $submission->address ? (string) $submission->address : '-',
+		'{note}'            => $submission->note ? (string) $submission->note : '-',
+		'{items}'           => ordera_format_items_text( $submission->items, $submission->currency ),
+		'{items_plain}'     => ordera_format_items_text( $submission->items, $submission->currency, false ),
+		'{item_count}'      => (string) count( (array) $submission->items ),
+		'{total_qty}'       => (string) ( array_sum( wp_list_pluck( (array) $submission->items, 'qty' ) ) + 0 ),
+		'{total}'           => ordera_format_price_text( $submission->total, $submission->currency ),
+		'{product_links}'   => ordera_format_product_links( $submission->items ),
+		'{submission_link}' => ordera_admin_url(
+			array(
+				'action' => 'view',
+				'id'     => (int) $submission->id,
+			)
+		),
 	);
 
 	return strtr( (string) $text, $map );

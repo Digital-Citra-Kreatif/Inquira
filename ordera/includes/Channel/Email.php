@@ -18,6 +18,13 @@ defined( 'ABSPATH' ) || exit;
 class Email implements ChannelInterface {
 
 	/**
+	 * Last mail error reported by wp_mail.
+	 *
+	 * @var string
+	 */
+	private $last_error = '';
+
+	/**
 	 * Get ID.
 	 *
 	 * @return string
@@ -64,12 +71,14 @@ class Email implements ChannelInterface {
 		$repository = new Repository();
 		$recipients = $this->get_recipients( $submission );
 
-		if ( empty( $recipients ) || ! $this->send_admin_email( $submission, $recipients ) ) {
-			$repository->add_note( $submission->id, __( 'Admin notification email could not be sent.', 'ordera' ), 'system' );
+		if ( empty( $recipients ) ) {
+			$repository->add_note( $submission->id, __( 'Admin notification email could not be sent: no valid admin recipient.', 'ordera' ), 'system' );
+		} elseif ( ! $this->send_admin_email( $submission, $recipients ) ) {
+			$repository->add_note( $submission->id, $this->failure_note( __( 'Admin notification email could not be sent.', 'ordera' ) ), 'system' );
 		}
 
 		if ( ordera_is_enabled( 'email_customer_confirmation' ) && $submission->email && ! $this->send_customer_email( $submission ) ) {
-			$repository->add_note( $submission->id, __( 'Customer confirmation email could not be sent.', 'ordera' ), 'system' );
+			$repository->add_note( $submission->id, $this->failure_note( __( 'Customer confirmation email could not be sent.', 'ordera' ) ), 'system' );
 		}
 
 		$url = ThankYou::get_url( $submission );
@@ -80,6 +89,65 @@ class Email implements ChannelInterface {
 
 		return array(
 			'html' => ordera_get_template_html( 'thank-you.php', array( 'submission' => $submission ) ),
+		);
+	}
+
+	/**
+	 * Send a sample admin notification to the admin recipients.
+	 *
+	 * @return array { sent: bool, to: string, error: string }
+	 */
+	public function send_test() {
+		$submission = (object) array(
+			'id'       => 0,
+			'order_id' => 0,
+			'channel'  => implode( ',', array_keys( ordera_get_enabled_channels() ) ),
+			'name'     => __( 'Test customer', 'ordera' ),
+			'phone'    => '6281234567890',
+			'email'    => '',
+			'company'  => '',
+			'address'  => '',
+			'note'     => __( 'This is a test email sent from the Ordera settings.', 'ordera' ),
+			'items'    => array(
+				array(
+					'product_id'   => 0,
+					'variation_id' => 0,
+					'name'         => __( 'Sample product', 'ordera' ),
+					'sku'          => '',
+					'qty'          => 1,
+					'price'        => 100000.0,
+					'subtotal'     => 100000.0,
+					'attributes'   => array(),
+				),
+			),
+			'total'    => 100000.0,
+			'currency' => get_woocommerce_currency(),
+		);
+
+		$recipients = $this->get_recipients( $submission );
+
+		if ( empty( $recipients ) ) {
+			return array(
+				'sent'  => false,
+				'to'    => (string) ordera_get_setting( 'email_recipients' ),
+				'error' => __( 'No valid admin recipient.', 'ordera' ),
+			);
+		}
+
+		$sent = $this->send(
+			implode( ',', $recipients ),
+			/* translators: %s: site name. */
+			sprintf( __( '[%s] Ordera test email', 'ordera' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ),
+			__( 'Ordera test email', 'ordera' ),
+			'emails/admin-submission.php',
+			$submission,
+			"Content-Type: text/html\r\n"
+		);
+
+		return array(
+			'sent'  => $sent,
+			'to'    => implode( ', ', $recipients ),
+			'error' => $this->last_error,
 		);
 	}
 
@@ -152,6 +220,40 @@ class Email implements ChannelInterface {
 		$body    = ordera_get_template_html( $template, array( 'submission' => $submission ) );
 		$message = $mailer->wrap_message( $heading, $body );
 
-		return (bool) $mailer->send( $to, $subject, $message, $headers );
+		$this->last_error = '';
+		add_action( 'wp_mail_failed', array( $this, 'capture_error' ) );
+
+		$sent = (bool) $mailer->send( $to, $subject, $message, $headers );
+
+		remove_action( 'wp_mail_failed', array( $this, 'capture_error' ) );
+
+		return $sent;
+	}
+
+	/**
+	 * Capture the wp_mail error message.
+	 *
+	 * @param \WP_Error $error Error.
+	 * @return void
+	 */
+	public function capture_error( $error ) {
+		if ( is_wp_error( $error ) ) {
+			$this->last_error = $error->get_error_message();
+		}
+	}
+
+	/**
+	 * Build a failure note with the mail error when available.
+	 *
+	 * @param string $message Message.
+	 * @return string
+	 */
+	private function failure_note( $message ) {
+		if ( '' === $this->last_error ) {
+			return $message;
+		}
+
+		/* translators: 1: failure message, 2: mail error. */
+		return sprintf( __( '%1$s Error: %2$s', 'ordera' ), $message, $this->last_error );
 	}
 }

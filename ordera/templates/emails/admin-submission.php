@@ -55,7 +55,12 @@ $ordera_rows       = array(
 		<?php foreach ( $ordera_submission->items as $ordera_item ) : ?>
 			<tr>
 				<td class="td" style="text-align:left;">
-					<?php echo esc_html( $ordera_item['name'] ); ?>
+					<?php $ordera_item_url = ordera_get_item_url( $ordera_item ); ?>
+					<?php if ( '' !== $ordera_item_url ) : ?>
+						<a href="<?php echo esc_url( $ordera_item_url ); ?>"><?php echo esc_html( $ordera_item['name'] ); ?></a>
+					<?php else : ?>
+						<?php echo esc_html( $ordera_item['name'] ); ?>
+					<?php endif; ?>
 					<?php if ( ! empty( $ordera_item['sku'] ) ) : ?>
 						<br><small><?php echo esc_html( $ordera_item['sku'] ); ?></small>
 					<?php endif; ?>

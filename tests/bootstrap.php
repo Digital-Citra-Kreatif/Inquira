@@ -170,6 +170,10 @@ class Ordera_Test_Mailer {
 	public function send( $to, $subject, $message, $headers = '' ) {
 		$this->sent[] = compact( 'to', 'subject', 'message', 'headers' );
 
+		if ( $this->fail ) {
+			do_action( 'wp_mail_failed', new WP_Error( 'wp_mail_failed', 'SMTP Error: Could not authenticate.' ) );
+		}
+
 		return ! $this->fail;
 	}
 }
@@ -468,6 +472,14 @@ function wc_clean( $value ) { return is_array( $value ) ? array_map( 'wc_clean',
 // Hooks.
 function add_filter( $tag, $callback, $priority = 10, $args = 1 ) { $GLOBALS['ordera_test_hooks'][ $tag ][] = $callback; return true; }
 function add_action( $tag, $callback, $priority = 10, $args = 1 ) { return add_filter( $tag, $callback ); }
+function remove_action( $tag, $callback, $priority = 10 ) {
+	foreach ( isset( $GLOBALS['ordera_test_hooks'][ $tag ] ) ? $GLOBALS['ordera_test_hooks'][ $tag ] : array() as $index => $registered ) {
+		if ( $registered == $callback ) { // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual -- Compare callables.
+			unset( $GLOBALS['ordera_test_hooks'][ $tag ][ $index ] );
+		}
+	}
+	return true;
+}
 function apply_filters( $tag, $value, ...$args ) {
 	foreach ( isset( $GLOBALS['ordera_test_hooks'][ $tag ] ) ? $GLOBALS['ordera_test_hooks'][ $tag ] : array() as $callback ) {
 		$value = call_user_func_array( $callback, array_merge( array( $value ), $args ) );
