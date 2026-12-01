@@ -1244,6 +1244,8 @@ test(
 		same( 1, row_count() );
 		same( 2, count( $notes ) );
 		same( 'system', $notes[0]->type );
+		contains( 'Error: SMTP Error: Could not authenticate.', $notes[0]->content, 'mail error is recorded' );
+		same( array(), array_values( $GLOBALS['ordera_test_hooks']['wp_mail_failed'] ), 'error listener removed' );
 	}
 );
 
