@@ -132,4 +132,6 @@ Warna dan radius diatur lewat CSS custom properties, misalnya di CSS tema:
 
 ## Lisensi
 
-GPL-2.0-or-later
+Copyright (C) 2026 PT Digital Citra Kreatif
+
+GPL-2.0-or-later, lihat [LICENSE](LICENSE).
