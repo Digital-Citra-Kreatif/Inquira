@@ -1,49 +1,264 @@
 # Ordera
 
-Plugin WooCommerce untuk order cepat via **WhatsApp** dan **Form Email**, dengan dashboard submission sendiri di WP Admin. Generik, dipakai lintas project: semua hal yang spesifik ke klien diatur lewat settings, filter, atau template override.
+Plugin WooCommerce untuk menerima order cepat lewat **WhatsApp** dan **Email**, tanpa customer harus melewati checkout biasa. Setiap permintaan order disimpan dulu ke database, lalu diteruskan ke channel yang aktif, dan bisa dikelola dari dashboard sendiri di WP Admin.
+
+Ordera dibuat generik untuk dipakai lintas project klien. Nomor WhatsApp, email, teks, label, warna, dan template semuanya diatur lewat settings, filter, atau template override, tanpa mengubah kode plugin.
+
+## Cara kerja
+
+```
+Customer klik tombol order
+        │
+        ▼
+Isi form (popup atau form inline)
+        │
+        ▼
+Validasi + anti-spam ──gagal──► pesan error di form
+        │
+        ▼
+Simpan submission ke database   ◄── selalu terjadi dulu, lead tidak pernah hilang
+        │
+        ▼
+(Opsional) buat order WooCommerce berstatus "Awaiting confirmation"
+        │
+        ├── Email aktif?    ──► kirim email ke admin (+ konfirmasi ke customer)
+        │
+        └── WhatsApp aktif? ──► buka WhatsApp dengan pesan order yang sudah terisi
+                                (kalau WhatsApp mati: tampil halaman/pesan terima kasih)
+```
+
+- **Satu tombol, multi channel.** Customer hanya melihat satu tombol. Sekali submit, data dikirim ke semua channel yang dicentang **Enable**. Channel yang tidak aktif tidak menerima apa pun.
+- **Harga dihitung di server.** Produk, varian, qty, dan total selalu dihitung ulang dari data WooCommerce, bukan dari browser.
+- **Produk langsung atau isi cart.** Dari halaman produk, yang dikirim produk + varian + qty yang dipilih tanpa harus masuk cart. Dari cart, checkout, atau mini cart, yang dikirim seluruh isi cart.
 
 ## Kebutuhan
 
 - PHP 7.4+
 - WordPress 6.5+
-- WooCommerce 8.0+ (wajib aktif)
+- WooCommerce 8.0+ (wajib aktif; tanpa WooCommerce plugin tidak memuat apa pun dan hanya menampilkan notice)
+
+## Instalasi
+
+1. Zip folder `ordera/` (isi zip harus berupa folder `ordera/` di level teratas).
+2. WP Admin → **Plugins → Add New → Upload Plugin**, upload zip, lalu aktifkan. Untuk update, upload zip baru dan pilih **Replace current with uploaded**.
+3. Buka **WooCommerce → Settings → Ordera** dan atur seperti di bawah.
+4. Submission masuk ke **WooCommerce → Ordera**.
+
+## Setup cepat
+
+1. **WhatsApp**: centang Enable, isi **Destination numbers** (satu nomor per baris, mis. `0811xxxx` atau `62811xxxx`), sesuaikan **Message template**.
+2. **Email**: centang Enable, isi **Admin recipients**, lalu klik **Send test email** untuk memastikan email terkirim.
+3. **General**: pilih **Button placement** (single product, cart, checkout, mini cart) dan isi **Button label**.
+4. **Form**: atur field yang tampil dan wajib diisi.
+5. Opsional: pasang shortcode di halaman mana pun (lihat [Shortcode](#shortcode)).
+
+## Pengaturan
+
+Semua ada di **WooCommerce → Settings → Ordera**.
+
+### General
+
+| Setting | Fungsi |
+|---|---|
+| Button label | Label tombol saat WhatsApp dan Email sama-sama aktif. Kalau hanya satu channel aktif, dipakai label channel tersebut. |
+| Checkout mode | `Alternative`: tombol Ordera tampil di samping checkout biasa. `Replace`: checkout bawaan disembunyikan, order hanya lewat Ordera. |
+| Button placement | Lokasi tombol otomatis: single product, cart, checkout, mini cart. Mendukung cart/checkout klasik maupun block. |
+| Create WooCommerce order | Buat order WooCommerce untuk setiap submission. |
+| Initial order status | Status awal order, default `Awaiting confirmation` (`wc-ordera-pending`). Stok baru berkurang saat order jadi Processing/Completed, bukan saat submission masuk. |
+| Sync converted status | Saat submission ditandai *Converted*, order terkait otomatis jadi *Processing*. |
+| Empty cart after submit | Kosongkan cart setelah submit dari cart. |
+| Thank-you page | Halaman terima kasih kalau WhatsApp tidak aktif. Kosongkan untuk menampilkan pesan di dalam form. |
+| Delete data on uninstall | Hapus tabel dan setting saat plugin dihapus. Default mati; deactivate tidak pernah menghapus data. |
+
+### WhatsApp
+
+| Setting | Fungsi |
+|---|---|
+| Enable | Nyalakan channel WhatsApp. Hanya aktif kalau minimal ada satu nomor valid. |
+| Button label | Label tombol saat hanya WhatsApp yang aktif. |
+| Destination numbers | Nomor tujuan, satu per baris. Awalan `0` otomatis jadi `62`. |
+| Number selection | `Single` (selalu nomor pertama), `Rotate` (bergiliran), `Random` (acak). Cocok untuk membagi order ke beberapa sales. |
+| Message template | Isi pesan WhatsApp, pakai [placeholder](#placeholder-pesan). |
+
+### Email
+
+| Setting | Fungsi |
+|---|---|
+| Enable | Nyalakan channel Email. |
+| Button label | Label tombol saat hanya Email yang aktif. |
+| Admin recipients | Penerima notifikasi, pisahkan dengan koma. Balasan email langsung ke customer (Reply-To). |
+| Send test email | Kirim contoh email ke penerima admin lewat jalur yang sama dengan submission asli, lalu tampilkan hasil atau error-nya. |
+| Admin subject / Customer subject | Subject email, bisa pakai placeholder. |
+| Customer confirmation | Kirim email konfirmasi ke customer (kalau customer mengisi email). |
+
+### Form
+
+Untuk setiap field (**nama, WhatsApp, email, perusahaan/instansi, alamat, catatan**) bisa diatur: tampil, wajib, label, dan placeholder.
+
+Aturan yang tidak bisa dimatikan:
+- Selama WhatsApp aktif, **nama** dan **nomor WhatsApp** selalu wajib.
+- **Email** hanya wajib kalau Email satu-satunya channel aktif.
+
+### Anti-spam
+
+- **Honeypot**: selalu aktif.
+- **Rate limit**: maksimal N submission per IP dalam X menit (default 5 per 10 menit).
+- **Cloudflare Turnstile**: opsional, isi site key dan secret key.
+
+### Shortcodes
+
+Tab ini berisi daftar shortcode yang siap disalin. Daftar yang sama juga ada di halaman **WooCommerce → Ordera**.
+
+## Shortcode
+
+| Shortcode | Fungsi |
+|---|---|
+| `[ordera_form]` | Form order langsung di halaman, mengirim isi cart. Kalau cart kosong, tampil "Your cart is empty." |
+| `[ordera_form product_id="123"]` | Form order untuk satu produk. Tetap tampil walau cart kosong, cocok untuk halaman depan atau landing page. |
+| `[ordera_form title="" description="" buttons="yes"]` | Judul dan deskripsi opsional di atas form. |
+| `[ordera_button]` | Tombol order yang membuka form popup untuk isi cart. |
+| `[ordera_button product_id="123"]` | Tombol order untuk satu produk. |
+
+Dengan `buttons="no"`, tombol submit di dalam form disembunyikan, dan setiap `[ordera_button]` tanpa `product_id` di halaman yang sama akan mengirim form tersebut. Ini berguna kalau tombol kirim diletakkan di kolom lain, misalnya di bawah ringkasan keranjang.
+
+## Placeholder pesan
+
+Dipakai di template pesan WhatsApp dan subject email.
+
+| Placeholder | Isi |
+|---|---|
+| `{site_name}` | Nama website |
+| `{submission_id}` | Nomor submission |
+| `{order_id}` | Nomor order WooCommerce (`-` kalau tidak dibuat) |
+| `{name}` `{phone}` `{email}` `{company}` `{address}` `{note}` | Data dari form (`-` kalau kosong) |
+| `{items}` | Daftar produk dengan qty dan harga |
+| `{items_plain}` | Daftar produk tanpa harga, untuk permintaan penawaran |
+| `{item_count}` | Jumlah baris produk/varian |
+| `{total_qty}` | Total qty (pcs) |
+| `{total}` | Total harga |
+| `{product_links}` | Satu baris per produk berisi nama dan link produk |
+| `{submission_link}` | Link ke detail submission di WP Admin |
+
+Contoh template WhatsApp:
+
+```
+Halo {site_name}, saya mau pesan:
+
+{items}
+
+Link produk:
+{product_links}
+
+Total: {total}
+
+Nama: {name}
+WhatsApp: {phone}
+Alamat: {address}
+Catatan: {note}
+
+Ref: #{submission_id}
+```
+
+## Dashboard submission
+
+Menu **WooCommerce → Ordera**:
+
+- Ringkasan: hari ini, 7 hari, 30 hari, jumlah per channel, conversion rate.
+- Daftar submission: filter channel, status, rentang tanggal, dan pencarian (nama, nomor, email).
+- Detail: data customer, produk, link ke order WooCommerce, UTM dan halaman asal, catatan internal, riwayat status.
+- Status: `New`, `Contacted`, `Converted`, `Cancelled`.
+- Bulk action: ubah status, hapus.
+- Export CSV sesuai filter yang aktif.
+- Submission yang dikirim ke dua channel ditandai **WhatsApp + Email**.
+- Kalau email gagal terkirim, alasan error-nya dicatat sebagai catatan sistem di submission.
+
+Di halaman edit order WooCommerce ada metabox **Ordera** berisi channel dan link ke submission.
+
+## Email
+
+- Email Ordera dikirim lewat mailer WooCommerce, jadi tampilannya (logo, warna, footer) mengikuti **WooCommerce → Settings → Emails**. Warna ungu bawaan diganti di sana.
+- Supaya email sampai, pakai plugin SMTP seperti **WP Mail SMTP** atau **FluentSMTP**, dan samakan alamat **From** di WooCommerce dengan pengirim di plugin SMTP.
+- Di Gmail, email notifikasi sering masuk tab **Updates**. Buat filter `subject:"[Ordera]"` dengan **Categorize as: Primary** supaya masuk Inbox utama.
+- Kalau pengirim dan penerima memakai akun Gmail yang sama, emailnya hanya muncul di **Sent / All Mail**.
+
+## Kustomisasi
+
+### Template override
+
+Salin file dari `ordera/templates/` ke `tema-kamu/ordera/` (sebaiknya child theme), lalu edit salinannya. Ordera otomatis memakai versi di tema.
+
+| File | Isi |
+|---|---|
+| `button.php` | Tombol order |
+| `modal-form.php` | Form popup |
+| `inline-form.php` | Form dari shortcode `[ordera_form]` |
+| `form-fields.php` | Field form, dipakai popup dan inline |
+| `thank-you.php` | Pesan/halaman terima kasih |
+| `emails/admin-submission.php` | Email ke admin |
+| `emails/customer-confirmation.php` | Email konfirmasi ke customer |
+
+### Warna dan bentuk
+
+Atur lewat CSS custom properties, misalnya di CSS tema:
+
+```css
+.ordera-buttons,
+.ordera-modal,
+.ordera-inline {
+	--ordera-primary: #0b5fff;
+	--ordera-whatsapp: #0e7a5f;
+	--ordera-radius: 12px;
+	--ordera-button-radius: 999px;
+	--ordera-input-radius: 999px;
+	--ordera-input-bg: #f4f5f8;
+	--ordera-input-border: transparent;
+}
+```
+
+### Hook untuk developer
+
+**Actions**
+
+| Hook | Argumen | Kapan |
+|---|---|---|
+| `ordera_before_submission_save` | `$data` | Sebelum submission disimpan |
+| `ordera_submission_created` | `$submission_id, $data` | Setelah submission tersimpan |
+| `ordera_order_created` | `$order_id, $submission_id` | Setelah order WooCommerce dibuat |
+| `ordera_submission_status_changed` | `$submission_id, $old, $new` | Saat status submission berubah |
+
+**Filters**
+
+| Hook | Argumen | Fungsi |
+|---|---|---|
+| `ordera_form_fields` | `$fields` | Ubah label, tipe, atau aturan field |
+| `ordera_whatsapp_message` | `$message, $submission` | Ubah isi pesan WhatsApp |
+| `ordera_whatsapp_number` | `$number, $submission` | Ganti nomor tujuan per submission |
+| `ordera_email_recipients` | `$recipients, $submission` | Ganti penerima email admin |
+| `ordera_should_create_order` | `$bool, $submission` | Matikan pembuatan order untuk kasus tertentu |
+| `ordera_button_html` | `$html, $channel, $context` | Ubah HTML tombol |
+| `ordera_phone_country_code` | `$code` | Kode negara normalisasi nomor, default `62` |
+| `ordera_client_ip` | `$ip` | Sumber IP untuk rate limit (mis. di belakang proxy) |
+| `ordera_locate_template` | `$path, $name` | Ganti lokasi template |
+
+## Keamanan dan privasi
+
+- Nonce di setiap request AJAX dan aksi admin; halaman admin butuh capability `manage_woocommerce`.
+- Semua input disanitasi, semua output di-escape, semua query lewat `$wpdb->prepare()`.
+- Kompatibel HPOS; order hanya diakses lewat CRUD WooCommerce.
+- Terintegrasi dengan alat export/erase data pribadi WordPress (**Tools → Export/Erase Personal Data**).
 
 ## Isi repo
 
 | Path | Isi |
 |---|---|
 | `ordera/` | Source plugin. Folder inilah yang di-zip dan diinstall ke `wp-content/plugins/`. |
+| `tests/` | Unit test mandiri, tidak ikut di zip plugin. |
 | `PLAN.md` | Rencana pengembangan: scope, fitur, schema database, tahapan, checklist QA. |
 | `AGENT.md` | Aturan kerja untuk AI coding agent yang mengerjakan plugin ini. |
-| `tests/` | Unit test mandiri, tidak ikut di zip plugin. |
 
 Folder `woocommerce.11.3.1/` (source WooCommerce untuk referensi API dan hook) sengaja tidak masuk repo, lihat `.gitignore`.
 
-## Instalasi
-
-1. Zip folder `ordera/` (isi zip harus berupa folder `ordera/` di level teratas).
-2. Di WP Admin: Plugins → Add New → Upload Plugin, lalu aktifkan.
-3. Buka **WooCommerce → Settings → Ordera**, nyalakan channel WhatsApp dan/atau Email, lalu isi nomor tujuan / penerima email.
-4. Submission masuk ke **WooCommerce → Ordera**.
-
-## Fitur
-
-- Channel WhatsApp dan Email, bisa dinyalakan terpisah
-- **Satu tombol order**: sekali submit langsung dikirim ke semua channel yang aktif (email ke admin + buka WhatsApp). Channel yang Enable-nya tidak dicentang tidak menerima apa pun
-- Tombol di single product, cart, checkout, mini cart, dan shortcode `[ordera_button product_id=""]`
-- Form inline lewat shortcode `[ordera_form]` (isi cart) atau `[ordera_form product_id="123"]` (satu produk, bisa dipasang di halaman depan walau cart kosong)
-- Daftar shortcode ada di **WooCommerce → Settings → Ordera → Shortcodes** dan di halaman **WooCommerce → Ordera**
-- Field form bisa diatur: nama, WhatsApp, email, perusahaan/instansi, alamat, catatan (tampil, wajib, label, placeholder)
-- Submission selalu disimpan ke database **sebelum** redirect ke WhatsApp atau kirim email
-- Opsional membuat order WooCommerce dengan status custom `wc-ordera-pending`
-- Mode checkout `alternative` (berdampingan) atau `replace` (menggantikan checkout bawaan)
-- Dashboard: filter, search, detail, catatan internal, riwayat status, bulk action, export CSV
-- Rotator nomor WhatsApp: `single`, `rotate`, `random`
-- Anti-spam: honeypot, rate limit per IP, Cloudflare Turnstile
-- Kompatibel HPOS, harga selalu dihitung ulang di server
-- Template bisa di-override di `yourtheme/ordera/`
-
-## Struktur plugin
+### Struktur plugin
 
 ```
 ordera/
@@ -65,24 +280,9 @@ ordera/
 └── languages/ordera.pot
 ```
 
-## Shortcode
+### Testing
 
-| Shortcode | Fungsi |
-|---|---|
-| `[ordera_button channel="whatsapp" product_id="123"]` | Tombol order. Tanpa `product_id`, yang dikirim adalah isi cart. |
-| `[ordera_form title="" description="" channel="" buttons="yes"]` | Form langsung di halaman, mengirim isi cart. Tidak tampil kalau cart kosong. |
-
-Dengan `buttons="no"`, tombol submit di dalam form disembunyikan dan setiap `[ordera_button]` tanpa `product_id` di halaman yang sama akan mengirim form tersebut. Ini berguna kalau tombol kirim diletakkan di kolom lain, misalnya di bawah ringkasan keranjang.
-
-## Placeholder pesan
-
-`{site_name} {submission_id} {order_id} {name} {phone} {email} {company} {address} {note} {items} {items_plain} {item_count} {total_qty} {total}`
-
-Untuk permintaan penawaran tanpa harga, pakai `{items_plain}` (daftar produk tanpa harga), `{item_count}` (jumlah baris/varian) dan `{total_qty}` (total pcs).
-
-## Testing
-
-```
+```bash
 php tests/run.php
 php tests/bootstrap-check.php none
 php tests/bootstrap-check.php old
@@ -90,45 +290,6 @@ php tests/bootstrap-check.php ok
 ```
 
 Test memakai stub WordPress/WooCommerce dan SQLite in-memory, jadi tidak butuh instalasi WordPress.
-
-## Hook untuk developer
-
-**Actions**
-
-- `ordera_before_submission_save` (`$data`)
-- `ordera_submission_created` (`$submission_id, $data`)
-- `ordera_order_created` (`$order_id, $submission_id`)
-- `ordera_submission_status_changed` (`$submission_id, $old, $new`)
-
-**Filters**
-
-- `ordera_form_fields` (`$fields`)
-- `ordera_whatsapp_message` (`$message, $submission`)
-- `ordera_whatsapp_number` (`$number, $submission`)
-- `ordera_email_recipients` (`$recipients, $submission`)
-- `ordera_should_create_order` (`$bool, $submission`)
-- `ordera_button_html` (`$html, $channel, $context`)
-- `ordera_phone_country_code` (`$code`), default `62`
-- `ordera_client_ip` (`$ip`)
-- `ordera_locate_template` (`$path, $name`)
-
-## Theming
-
-Warna dan radius diatur lewat CSS custom properties, misalnya di CSS tema:
-
-```css
-.ordera-buttons,
-.ordera-modal,
-.ordera-inline {
-	--ordera-primary: #0b5fff;
-	--ordera-whatsapp: #0e7a5f;
-	--ordera-radius: 12px;
-	--ordera-button-radius: 999px;
-	--ordera-input-radius: 999px;
-	--ordera-input-bg: #f4f5f8;
-	--ordera-input-border: transparent;
-}
-```
 
 ## Lisensi
 
