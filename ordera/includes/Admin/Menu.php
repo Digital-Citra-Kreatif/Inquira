@@ -42,6 +42,25 @@ class Menu {
 		add_action( 'admin_menu', array( $this, 'add_menu' ), 60 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_filter( 'set_screen_option_ordera_submissions_per_page', array( $this, 'save_screen_option' ), 10, 3 );
+		add_action( 'admin_post_ordera_test_email', array( $this, 'send_test_email' ) );
+	}
+
+	/**
+	 * Send a test email and return to the email settings.
+	 *
+	 * @return void
+	 */
+	public function send_test_email() {
+		if ( ! current_user_can( self::CAPABILITY ) ) {
+			wp_die( esc_html__( 'You do not have permission to access this page.', 'ordera' ) );
+		}
+
+		check_admin_referer( 'ordera_test_email' );
+
+		set_transient( 'ordera_test_email_' . get_current_user_id(), ( new \Ordera\Channel\Email() )->send_test(), MINUTE_IN_SECONDS );
+
+		wp_safe_redirect( admin_url( 'admin.php?page=wc-settings&tab=ordera&section=email' ) );
+		exit;
 	}
 
 	/**

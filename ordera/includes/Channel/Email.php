@@ -93,6 +93,65 @@ class Email implements ChannelInterface {
 	}
 
 	/**
+	 * Send a sample admin notification to the admin recipients.
+	 *
+	 * @return array { sent: bool, to: string, error: string }
+	 */
+	public function send_test() {
+		$submission = (object) array(
+			'id'       => 0,
+			'order_id' => 0,
+			'channel'  => implode( ',', array_keys( ordera_get_enabled_channels() ) ),
+			'name'     => __( 'Test customer', 'ordera' ),
+			'phone'    => '6281234567890',
+			'email'    => '',
+			'company'  => '',
+			'address'  => '',
+			'note'     => __( 'This is a test email sent from the Ordera settings.', 'ordera' ),
+			'items'    => array(
+				array(
+					'product_id'   => 0,
+					'variation_id' => 0,
+					'name'         => __( 'Sample product', 'ordera' ),
+					'sku'          => '',
+					'qty'          => 1,
+					'price'        => 100000.0,
+					'subtotal'     => 100000.0,
+					'attributes'   => array(),
+				),
+			),
+			'total'    => 100000.0,
+			'currency' => get_woocommerce_currency(),
+		);
+
+		$recipients = $this->get_recipients( $submission );
+
+		if ( empty( $recipients ) ) {
+			return array(
+				'sent'  => false,
+				'to'    => (string) ordera_get_setting( 'email_recipients' ),
+				'error' => __( 'No valid admin recipient.', 'ordera' ),
+			);
+		}
+
+		$sent = $this->send(
+			implode( ',', $recipients ),
+			/* translators: %s: site name. */
+			sprintf( __( '[%s] Ordera test email', 'ordera' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ),
+			__( 'Ordera test email', 'ordera' ),
+			'emails/admin-submission.php',
+			$submission,
+			"Content-Type: text/html\r\n"
+		);
+
+		return array(
+			'sent'  => $sent,
+			'to'    => implode( ', ', $recipients ),
+			'error' => $this->last_error,
+		);
+	}
+
+	/**
 	 * Get recipients.
 	 *
 	 * @param object $submission Submission.

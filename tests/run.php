@@ -234,6 +234,20 @@ test(
 );
 
 test(
+	'product links and submission link placeholders',
+	function () {
+		$repository = new Repository();
+		$submission = $repository->get( $repository->insert( sample_data() ) );
+		$text       = ordera_replace_placeholders( "{product_links}\n{submission_link}", $submission );
+
+		contains( '- Kopi: https://shop.test/?page_id=10', $text );
+		contains( 'page=ordera-submissions', $text );
+		contains( 'action=view', $text );
+		contains( 'id=1', $text );
+	}
+);
+
+test(
 	'template helper blocks path traversal',
 	function () {
 		same( '', ordera_locate_template( '../ordera.php' ) );
@@ -1221,6 +1235,40 @@ test(
 		contains( 'key=' . ordera_get_submission_key( 1 ), $response->data['redirect'] );
 		same( 1, count( WC()->mailer()->sent ), 'customer confirmation switched off' );
 		ok( ordera_get_submission_key( 1 ) !== ordera_get_submission_key( 2 ), 'key differs per submission' );
+	}
+);
+
+test(
+	'admin email links each product',
+	function () {
+		option( 'email_enabled', 'yes' );
+		product( array( 'id' => 10 ) );
+
+		submit( array( 'product_id' => 10, 'ordera_email' => 'budi@example.com' ) );
+
+		contains( '<a href="https://shop.test/?page_id=10">', WC()->mailer()->sent[0]['message'] );
+	}
+);
+
+test(
+	'test email reports success and the mail error',
+	function () {
+		option( 'email_recipients', 'sales@shop.test' );
+
+		$ok = ( new \Ordera\Channel\Email() )->send_test();
+
+		same( true, $ok['sent'] );
+		same( 'sales@shop.test', $ok['to'] );
+		contains( 'Ordera test email', WC()->mailer()->sent[0]['subject'] );
+
+		WC()->mailer()->fail = true;
+		$failed = ( new \Ordera\Channel\Email() )->send_test();
+
+		same( false, $failed['sent'] );
+		same( 'SMTP Error: Could not authenticate.', $failed['error'] );
+
+		option( 'email_recipients', 'not-an-email' );
+		same( 'No valid admin recipient.', ( new \Ordera\Channel\Email() )->send_test()['error'] );
 	}
 );
 
