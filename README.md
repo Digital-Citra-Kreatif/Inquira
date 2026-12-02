@@ -295,6 +295,21 @@ php tests/bootstrap-check.php ok
 
 Test memakai stub WordPress/WooCommerce dan SQLite in-memory, jadi tidak butuh instalasi WordPress.
 
+## Changelog
+
+### 1.1.0
+
+Fitur baru:
+- **Toggle Order form** di **General**: form `[inquira_form]` bisa ditampilkan atau disembunyikan tanpa menghapus shortcode dari halaman. Tombol order tetap jalan.
+- **Kolom Price (harga per unit)** di tabel produk email admin dan customer, letaknya sebelum Quantity.
+
+Perbaikan:
+- Tabel email sekarang punya border dan style inline, jadi tampil rapi dan konsisten di Gmail, Outlook, dan mail client lain.
+
+### 1.0.0
+
+- Rilis pertama.
+
 ## Lisensi
 
 Copyright (C) 2026 PT Digital Citra Kreatif
