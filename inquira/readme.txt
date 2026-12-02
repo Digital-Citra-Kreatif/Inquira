@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 6.8
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -91,6 +91,11 @@ Filters:
 * `inquira_locate_template` ( $path, $name )
 
 == Changelog ==
+
+= 1.1.0 =
+* Add: "Order form" setting to show or hide the [inquira_form] shortcode.
+* Add: Price (per unit) column in the admin and customer email product table.
+* Tweak: Email tables now have borders and inline styles for consistent rendering in mail clients.
 
 = 1.0.0 =
 * Initial release.

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:          Inquira
  * Description:          Order cepat via WhatsApp dan Form Email untuk WooCommerce, dengan dashboard submission.
- * Version:              1.0.0
+ * Version:              1.1.0
  * Requires at least:    6.5
  * Requires PHP:         7.4
  * Requires Plugins:     woocommerce
@@ -20,7 +20,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'INQUIRA_VERSION', '1.0.0' );
+define( 'INQUIRA_VERSION', '1.1.0' );
 define( 'INQUIRA_DB_VERSION', '1.0.0' );
 define( 'INQUIRA_MIN_WC_VERSION', '8.0' );
 define( 'INQUIRA_FILE', __FILE__ );
