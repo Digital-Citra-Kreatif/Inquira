@@ -60,6 +60,7 @@ Semua ada di **WooCommerce → Settings → Inquira**.
 
 | Setting | Fungsi |
 |---|---|
+| Order form | Tampilkan form `[inquira_form]`. Kalau dimatikan, shortcode tidak menampilkan apa pun (tombol order tetap jalan). |
 | Button label | Label tombol saat WhatsApp dan Email sama-sama aktif. Kalau hanya satu channel aktif, dipakai label channel tersebut. |
 | Checkout mode | `Alternative`: tombol Inquira tampil di samping checkout biasa. `Replace`: checkout bawaan disembunyikan, order hanya lewat Inquira. |
 | Button placement | Lokasi tombol otomatis: single product, cart, checkout, mini cart. Mendukung cart/checkout klasik maupun block. |
@@ -179,6 +180,7 @@ Di halaman edit order WooCommerce ada metabox **Inquira** berisi channel dan lin
 ## Email
 
 - Email Inquira dikirim lewat mailer WooCommerce, jadi tampilannya (logo, warna, footer) mengikuti **WooCommerce → Settings → Emails**. Warna ungu bawaan diganti di sana.
+- Tabel produk di email admin dan customer punya kolom **Product, Price, Quantity, Subtotal** dengan border dan styling inline, jadi tetap rapi di Gmail/Outlook.
 - Supaya email sampai, pakai plugin SMTP seperti **WP Mail SMTP** atau **FluentSMTP**, dan samakan alamat **From** di WooCommerce dengan pengirim di plugin SMTP.
 - Di Gmail, email notifikasi sering masuk tab **Updates**. Buat filter `subject:"[Inquira]"` dengan **Categorize as: Primary** supaya masuk Inbox utama.
 - Kalau pengirim dan penerima memakai akun Gmail yang sama, emailnya hanya muncul di **Sent / All Mail**.

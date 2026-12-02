@@ -1780,6 +1780,49 @@ test(
 );
 
 test(
+	'order form setting hides the inline form',
+	function () {
+		$shortcode = new \Inquira\Frontend\Shortcode();
+
+		enable_whatsapp();
+		product( array( 'id' => 20 ) );
+
+		contains( 'data-inquira-root="inline"', $shortcode->render_form( array( 'product_id' => 20 ) ) );
+
+		option( 'inline_form_enabled', 'no' );
+		same( '', $shortcode->render_form( array( 'product_id' => 20 ) ) );
+	}
+);
+
+test(
+	'emails show a bordered product table with a unit price column',
+	function () {
+		option( 'email_enabled', 'yes' );
+		product( array( 'id' => 10 ) );
+
+		submit(
+			array(
+				'product_id'    => 10,
+				'quantity'      => 3,
+				'inquira_email' => 'budi@example.com',
+			)
+		);
+
+		foreach ( WC()->mailer()->sent as $mail ) {
+			$message = $mail['message'];
+
+			contains( 'border-collapse:collapse', $message );
+			contains( 'border:1px solid #e5e5e5', $message );
+			ok( strpos( $message, '>Price<' ) < strpos( $message, '>Quantity<' ), 'Price comes before Quantity' );
+			contains( 'colspan="3"', $message, 'total spans the new column' );
+		}
+
+		same( 2, count( WC()->mailer()->sent ) );
+		same( 50000.0, inquira_get_item_unit_price( array( 'qty' => 2, 'subtotal' => 100000 ) ), 'unit price fallback' );
+	}
+);
+
+test(
 	'shortcode reference lists the form and button shortcodes',
 	function () {
 		ob_start();

@@ -15,6 +15,7 @@ defined( 'ABSPATH' ) || exit;
 function inquira_default_settings() {
 	return array(
 		'checkout_mode'               => 'alternative',
+		'inline_form_enabled'         => 'yes',
 		'button_placements'           => array( 'single_product', 'cart' ),
 		'create_order'                => 'yes',
 		'order_status'                => 'wc-inquira-pending',
@@ -576,4 +577,23 @@ function inquira_get_submission_key( $submission_id ) {
  */
 function inquira_admin_url( $args = array() ) {
 	return add_query_arg( array_merge( array( 'page' => 'inquira-submissions' ), $args ), admin_url( 'admin.php' ) );
+}
+
+/**
+ * Get the unit price of a submission item.
+ *
+ * Uses the stored price, or the subtotal divided by the quantity for items
+ * saved without one.
+ *
+ * @param array $item Item snapshot.
+ * @return float
+ */
+function inquira_get_item_unit_price( array $item ) {
+	if ( isset( $item['price'] ) && is_numeric( $item['price'] ) ) {
+		return (float) $item['price'];
+	}
+
+	$qty = isset( $item['qty'] ) ? (int) $item['qty'] : 0;
+
+	return $qty > 0 && isset( $item['subtotal'] ) ? (float) $item['subtotal'] / $qty : 0.0;
 }

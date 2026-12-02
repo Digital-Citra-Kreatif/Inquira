@@ -122,6 +122,13 @@ class Settings extends \WC_Settings_Page {
 				'id'    => 'inquira_general',
 			),
 			array(
+				'title'   => __( 'Order form', 'inquira' ),
+				'desc'    => __( 'Show the [inquira_form] order form. When unchecked, the shortcode outputs nothing.', 'inquira' ),
+				'id'      => 'inquira_inline_form_enabled',
+				'type'    => 'checkbox',
+				'default' => $defaults['inline_form_enabled'],
+			),
+			array(
 				'title'    => __( 'Button label', 'inquira' ),
 				'desc'     => __( 'Used when WhatsApp and Email are both enabled. With one channel, that channel\'s own button label is used.', 'inquira' ),
 				'id'       => 'inquira_button_label',

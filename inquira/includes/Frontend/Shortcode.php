@@ -98,7 +98,7 @@ class Shortcode {
 		$channel    = inquira_get_primary_channel();
 		$product_id = absint( $atts['product_id'] );
 
-		if ( '' === $channel ) {
+		if ( '' === $channel || ! inquira_is_enabled( 'inline_form_enabled' ) ) {
 			return '';
 		}
 
